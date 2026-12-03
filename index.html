@@ -1,6 +1,6 @@
 #<!DOCTYPE html><html lang="en"><head id="brain"><style type="text/css"> .single blockquote {  background: lightyellow;  padding: 1px 2em; }</style><link rel="stylesheet" href="assets/css/styles.css"><link rel="import" href="section/brain.html" /> <script src="/assets/js/toogle-info.js"></script> <script src="assets/js/btn-share.js"></script><script src="assets/js/btn-share-url.js"></script><script src="assets/js/w3copy.js"></script><script src="assets/js/copy-button.js" data-selector="pre > code, blockquote" defer></script></head><body><b>Table of Contents</b><div class="marquee"><div class="marquee-content"><a href="#description">Descriptions</a><a href="#requirement">Requirements</a><a href="#prerequisite">Prerequisites</a><a href="#installation">Installations</a><a href="#after-boot-installation">Addon Termux Boot</a><a href="#copyright">Copyright</a></div></div><header id="header"></header><main><section>  <!-- <pre><code class="language-shell">
 #!/data/data/com.termux/files/usr/bin/env sh
-version="1.0.6"
+version="1.0.7"
 # Business Source License 1.1
 # ===========================
 #
@@ -82,7 +82,9 @@ BOOT_MODE=false
 ASSUME_YES=false
 INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
-
+INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
+REPLY="${REPLY:-}"
+    
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
@@ -218,6 +220,80 @@ ask_to_install_nene() {
         status '× nene installation failed! Check your internet connection.'
     fi
 }
+
+ask_to_install_drawercli-aurora_launcher() {
+
+    local bin_name="drawercli-aurora-rs"
+    local target="$HOME/bin/$bin_name"
+    local asset="$bin_name-aarch64-linux-android.tar.gz"
+    local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
+    local launcher_auto=false tmp
+
+    if [ -f "$target" ]; then
+        status 'Info: drawercli-aurora launcher already installed, skipping'
+        return 0
+    fi
+
+    if [ "$BOOT_MODE" = true ]; then
+        toast "Boot mode: skipping drawercli-aurora launcher installation"
+        return 0
+    fi
+
+    # rilis hanya tersedia untuk aarch64 (Termux di HP)
+    case "$(uname -m)" in
+        aarch64|arm64) ;;
+        *)
+            status 'Info: launcher binary only supports aarch64, skipping'
+            return 0
+            ;;
+    esac
+
+    case "$INSTALL_LAUNCHER" in
+        true|false)
+            launcher_auto=true
+            ;;
+        *)
+            if [ "$ASSUME_YES" = true ]; then
+                INSTALL_LAUNCHER=false
+                launcher_auto=true
+            else
+                ask 'Install drawercli-aurora launcher (fzf app picker)? [y/N]:'
+                case "$REPLY" in
+                    y|Y) INSTALL_LAUNCHER=true ;;
+                    *)   INSTALL_LAUNCHER=false ;;
+                esac
+            fi
+            ;;
+    esac
+
+    if [ "$INSTALL_LAUNCHER" != true ]; then
+        [ "$launcher_auto" = true ] && status '(auto) skipping launcher installation'
+        return 0
+    fi
+
+    if [ "$launcher_auto" = true ]; then
+        status '(auto) installing drawercli-aurora launcher..'
+    else
+        status 'Info: installing drawercli-aurora launcher..'
+    fi
+
+    tmp=$(mktemp -d) || { status '× cannot create temp directory!'; return 1; }
+
+    if mkdir -p "$HOME/bin" &&
+       curl -fsSL -o "$tmp/$asset" "$source_url" &&
+       tar -xzf "$tmp/$asset" -C "$tmp" &&
+       install -m755 "$tmp/$bin_name" "$target"; then
+
+        status '✓ drawercli-aurora launcher installation successful!'
+        status "Info: type 'drawercli-aurora-rs' to run it"
+    else
+        rm -f "$target"
+        status '× launcher installation failed! Check your internet connection.'
+    fi
+
+    rm -rf "$tmp"
+}
+
 
 latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
 
