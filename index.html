@@ -231,6 +231,7 @@ ask_to_install_drawercli-aurora_launcher() {
 
     if [ -f "$target" ]; then
         status 'Info: drawercli-aurora launcher already installed, skipping'
+        status "Info: type 'drawercli-aurora-rs' to run it"
         return 0
     fi
 
