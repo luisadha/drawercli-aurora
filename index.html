@@ -253,7 +253,6 @@ ask_to_install_launcher() {
     # pengguna lama: target masih skrip drawercli, jadi jangan dilewati
     if [ "$cmd_name" = "$bin_name" ] && [ -f "$target" ]; then
         status 'Info: drawercli-aurora launcher already installed, skipping'
-        status "Info: type '$cmd_name' to run it"
         return 0
     fi
 
@@ -311,7 +310,7 @@ ask_to_install_launcher() {
         if [ "$LEGACY_LAUNCHER_NAME" = drawercli ]; then
         : 
         else 
-          status "Info: type '$cmd_name' to run it"
+          status "Info: type '$cmd_name' to runn it"
         fi
     else
         status '× launcher installation failed! Check your internet connection.'
