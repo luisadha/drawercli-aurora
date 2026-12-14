@@ -76,19 +76,25 @@
 #   INSTALL_NENE          instal nene (menimpa termux-url-opener)
 #--------------------------------------------------------------------------------
 
-termux-wake-lock
-
 version="1.0.7"
-ASSUME_YES=false
+termux-wake-lock
 BOOT_MODE=false
-FLOAT_MODE= #future
+ASSUME_YES=false
 INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
-LEGACY_NAME="${LEGACY_NAME:-}"
-LAUNCHER_NAME=""
 REPLY="${REPLY:-}"
-    
+ 
+# Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
+# Jika "drawercli": launcher dipasang (kecuali INSTALL_LAUNCHER=false)
+# dan perintah drawercli diarahkan ke drawercli-aurora-rs.
+LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
+ 
+# HARUS SEBELUM pemasangan launcher
+if [ "$LEGACY_LAUNCHER_NAME" = drawercli ]; then
+    INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
+fi
+
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
@@ -225,7 +231,9 @@ ask_to_install_nene() {
     fi
 }
 
-ask_to_install_drawercli-aurora_launcher() {
+
+
+ask_to_install_launcher() {
 
     local bin_name="drawercli-aurora-rs"
     local target="$PREFIX/bin/$bin_name"
@@ -299,46 +307,70 @@ ask_to_install_drawercli-aurora_launcher() {
     rm -rf "$tmp"
 }
 
+# dipanggil SESUDAH pemasangan launcher
+apply_legacy_name() {
+    [ "$LEGACY_LAUNCHER_NAME" = drawercli ] || return 0
+    [ -x "$PREFIX/bin/drawercli-aurora-rs" ] || return 0
+
+    ln -sf "$PREFIX/bin/drawercli-aurora-rs" "$PREFIX/bin/drawercli" &&
+        status "Info: type 'drawercli' to run it"
+}
 
 latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
 
-status 'Info: Checking Termux widget ..'
+check_widget() {
+    status 'Info: Checking Termux widget ..'
 
-if [ "$(pm list package --user 0 2>&1 </dev/null | grep com.termux.widget | sed 's/^package://')" = "com.termux.widget" ]; then
-    mkdir -p "$HOME/.shortcuts/"
-    printf '✓ Requirement satisfied\n\n'
-    toast '✓ Requirement satisfied'
-else
-    printf '× Addon Termux:Widget not installed on your phone!\n'
-    toast '× Addon Termux:Widget not installed on your phone!'
+    if [ "$(pm list package --user 0 2>&1 </dev/null | grep com.termux.widget | sed 's/^package://')" = "com.termux.widget" ]; then
+        mkdir -p "$HOME/.shortcuts/"
+        printf '✓ Requirement satisfied\n\n'
+        toast '✓ Requirement satisfied'
+    else
+        printf '× Addon Termux:Widget not installed on your phone!\n'
+        toast '× Addon Termux:Widget not installed on your phone!'
 
-    exit 2
-fi
+        exit 2
+    fi
+}
 
-status 'Info: Processing backup...'
-backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
-mkdir -p "$backup_dir"
-find "$HOME/.shortcuts" -maxdepth 1 -type f -exec cp -p {} "$backup_dir"/ \;
-printf '✓ Backup done %s\n\n' "$backup_dir"
-toast '✓ Backup done'
+backup_shortcuts() {
+    status 'Info: Processing backup...'
+    backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
+    mkdir -p "$backup_dir"
+    find "$HOME/.shortcuts" -maxdepth 1 -type f -exec cp -p {} "$backup_dir"/ \;
+    printf '✓ Backup done %s\n\n' "$backup_dir"
+    toast '✓ Backup done'
+}
 
-status 'Info: Installing dependencies..'
-mkdir -p "$PREFIX/bin"
-printf '\n'
-DEBIAN_FRONTEND=noninteractive pkg install -y aapt
-printf '\n'
+install_dependencies() {
+    status 'Info: Installing dependencies..'
+    mkdir -p "$PREFIX/bin"
+    printf '\n'
+    DEBIAN_FRONTEND=noninteractive pkg install -y aapt
+    printf '\n'
+}
 
-# wget tetap prioritas, tanpa ubah redirection
-if command -v wget >/dev/null 2>&1; then
-    wget -qO "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
-elif command -v curl >/dev/null 2>&1; then
-    curl -fsSL -o "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
-else
-    printf 'Error: neither wget nor curl found!\n' >&2
-    toast 'Error: neither wget nor curl found!'
-    exit 1
-fi
+install_annihilation() {
+    # wget tetap prioritas, tanpa ubah redirection
+    if command -v wget >/dev/null 2>&1; then
+        wget -qO "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
+    elif command -v curl >/dev/null 2>&1; then
+        curl -fsSL -o "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
+    else
+        printf 'Error: neither wget nor curl found!\n' >&2
+        toast 'Error: neither wget nor curl found!'
+        exit 1
+    fi
 
+    chmod +x "$PREFIX/bin/annihilation"
+    printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
+    toast '✓ Installed annihilation'
+}
+
+check_widget
+backup_shortcuts
+install_dependencies
+install_annihilation
 chmod +x "$PREFIX/bin/annihilation"
 printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
 toast '✓ Installed annihilation'
@@ -347,7 +379,8 @@ ensure_path
 printf '\n'
 ask_to_install_nene
 printf '\n'
-ask_to_install_drawercli-aurora_launcher
+ask_to_install_launcher
+apply_legacy_name
 printf '\n'
 printf '\nInfo: Clean up before installs\n'
 toast 'Info: Clean up before installs'
