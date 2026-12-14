@@ -308,7 +308,11 @@ ask_to_install_launcher() {
        install -m755 "$tmp/$bin_name" "$target"; then
 
         status '✓ drawercli-aurora launcher installation successful!'
-        status "Info: type '$cmd_name' to run it"
+        if [ "$LEGACY_LAUNCHER_NAME" = drawercli ]; then
+        : 
+        else 
+          status "Info: type '$cmd_name' to run it"
+        fi
     else
         status '× launcher installation failed! Check your internet connection.'
     fi
