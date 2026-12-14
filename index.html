@@ -88,7 +88,7 @@ REPLY="${REPLY:-}"
  
 # Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
 # Jika "drawercli": launcher dipasang (kecuali INSTALL_LAUNCHER=false)
-# dan perintah drawercli diarahkan ke drawercli-aurora-rs.
+# dan disimpan langsung sebagai drawercli (tanpa file drawercli-aurora-rs).
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
  
 # HARUS SEBELUM pemasangan launcher
@@ -238,7 +238,9 @@ ask_to_install_nene() {
 ask_to_install_launcher() {
 
     local bin_name="drawercli-aurora-rs"
-    local target="$PREFIX/bin/$bin_name"
+    local cmd_name="$bin_name"
+    [ "$LEGACY_LAUNCHER_NAME" = drawercli ] && cmd_name=drawercli
+    local target="$PREFIX/bin/$cmd_name"
     local asset="$bin_name-aarch64-linux-android.tar.gz"
     local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
     local launcher_auto=false tmp
@@ -248,9 +250,10 @@ ask_to_install_launcher() {
         return 0
     fi
  
-    if [ -f "$target" ]; then
+    # pengguna lama: target masih skrip drawercli, jadi jangan dilewati
+    if [ "$cmd_name" = "$bin_name" ] && [ -f "$target" ]; then
         status 'Info: drawercli-aurora launcher already installed, skipping'
-        status "Info: type 'drawercli-aurora-rs' to run it"
+        status "Info: type '$cmd_name' to run it"
         return 0
     fi
 
@@ -305,9 +308,8 @@ ask_to_install_launcher() {
        install -m755 "$tmp/$bin_name" "$target"; then
 
         status '✓ drawercli-aurora launcher installation successful!'
-        status "Info: type 'drawercli-aurora-rs' to run it"
+        status "Info: type '$cmd_name' to run it"
     else
-        rm -f "$target"
         status '× launcher installation failed! Check your internet connection.'
     fi
 
@@ -318,9 +320,10 @@ ask_to_install_launcher() {
 apply_legacy_name() {
     [ "$LEGACY_LAUNCHER_NAME" = drawercli ] || return 0
     [ -x "$PREFIX/bin/drawercli-aurora-rs" ] || return 0
-        mv -f "$PREFIX/bin/drawercli-aurora-rs" "$PREFIX/bin/drawercli" &&
-        status "Info: type 'drawercli' to run it" 
- }
+
+    mv -f "$PREFIX/bin/drawercli-aurora-rs" "$PREFIX/bin/drawercli" &&
+        status "Info: type 'drawercli' to run it"
+}
 
 latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
 
