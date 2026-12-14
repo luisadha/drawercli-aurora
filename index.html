@@ -243,6 +243,11 @@ ask_to_install_launcher() {
     local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
     local launcher_auto=false tmp
 
+    if [ "$(head -c 4 "$PREFIX/bin/drawercli" 2>/dev/null | tail -c 3)" = ELF ]; then
+        status "Info: launcher already installed, type 'drawercli' to run it"
+        return 0
+    fi
+ 
     if [ -f "$target" ]; then
         status 'Info: drawercli-aurora launcher already installed, skipping'
         status "Info: type 'drawercli-aurora-rs' to run it"
@@ -313,10 +318,9 @@ ask_to_install_launcher() {
 apply_legacy_name() {
     [ "$LEGACY_LAUNCHER_NAME" = drawercli ] || return 0
     [ -x "$PREFIX/bin/drawercli-aurora-rs" ] || return 0
-
-    ln -sf "$PREFIX/bin/drawercli-aurora-rs" "$PREFIX/bin/drawercli" &&
-        status "Info: type 'drawercli' to run it"
-}
+        mv -f "$PREFIX/bin/drawercli-aurora-rs" "$PREFIX/bin/drawercli" &&
+        status "Info: type 'drawercli' to run it" 
+ }
 
 latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
 
