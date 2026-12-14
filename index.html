@@ -1,6 +1,5 @@
 #<!DOCTYPE html><html lang="en"><head id="brain"><style type="text/css"> .single blockquote {  background: lightyellow;  padding: 1px 2em; }</style><link rel="stylesheet" href="assets/css/styles.css"><link rel="import" href="section/brain.html" /> <script src="/assets/js/toogle-info.js"></script> <script src="assets/js/btn-share.js"></script><script src="assets/js/btn-share-url.js"></script><script src="assets/js/w3copy.js"></script><script src="assets/js/copy-button.js" data-selector="pre > code, blockquote" defer></script></head><body><b>Table of Contents</b><div class="marquee"><div class="marquee-content"><a href="#description">Descriptions</a><a href="#requirement">Requirements</a><a href="#prerequisite">Prerequisites</a><a href="#installation">Installations</a><a href="#after-boot-installation">Addon Termux Boot</a><a href="#copyright">Copyright</a></div></div><header id="header"></header><main><section>  <!-- <pre><code class="language-shell">
 #!/data/data/com.termux/files/usr/bin/env sh
-version="1.0.7"
 # Business Source License 1.1
 # ===========================
 #
@@ -78,11 +77,16 @@ version="1.0.7"
 #--------------------------------------------------------------------------------
 
 termux-wake-lock
-BOOT_MODE=false
+
+version="1.0.7"
 ASSUME_YES=false
+BOOT_MODE=false
+FLOAT_MODE= #future
 INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
+LEGACY_NAME="${LEGACY_NAME:-}"
+LAUNCHER_NAME=""
 REPLY="${REPLY:-}"
     
 for arg in "$@"; do
