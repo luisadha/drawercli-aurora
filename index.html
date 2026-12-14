@@ -78,8 +78,9 @@
 
 version="1.0.7"
 termux-wake-lock
-BOOT_MODE=false
-ASSUME_YES=false
+trap 'termux-wake-unlock' EXIT     # dilepas juga saat skrip berhenti karena error
+BOOT_MODE="${BOOT_MODE:-false}"
+ASSUME_YES="${ASSUME_YES:-false}"
 INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
@@ -108,8 +109,9 @@ if [ "$SCRIPT_DIR" = "$HOME/.termux/boot" ]; then
 fi
 
 toast() {
-    [ "$BOOT_MODE" = true ] && command -v termux-toast >/dev/null 2>&1 &&
+    if [ "$BOOT_MODE" = true ] && command -v termux-toast >/dev/null 2>&1; then
         termux-toast "$*" >> "$HOME"/.drawercli-aurora-boot.log
+    fi
 }
 
 status() {
@@ -346,21 +348,32 @@ install_dependencies() {
     status 'Info: Installing dependencies..'
     mkdir -p "$PREFIX/bin"
     printf '\n'
-    DEBIAN_FRONTEND=noninteractive pkg install -y aapt
+    DEBIAN_FRONTEND=noninteractive pkg install -y aapt </dev/null
     printf '\n'
 }
 
 install_annihilation() {
+    # unduh ke file sementara agar file lama tidak rusak jika gagal
+    tmp_file="$PREFIX/bin/annihilation.tmp"
+
     # wget tetap prioritas, tanpa ubah redirection
     if command -v wget >/dev/null 2>&1; then
-        wget -qO "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
+        wget -qO "$tmp_file" "$latest_anihillation_gists"
     elif command -v curl >/dev/null 2>&1; then
-        curl -fsSL -o "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
+        curl -fsSL -o "$tmp_file" "$latest_anihillation_gists"
     else
         printf 'Error: neither wget nor curl found!\n' >&2
         toast 'Error: neither wget nor curl found!'
         exit 1
     fi
+
+    if [ ! -s "$tmp_file" ]; then
+        rm -f "$tmp_file"
+        printf 'Error: failed to download annihilation!\n' >&2
+        toast 'Error: failed to download annihilation!'
+        exit 1
+    fi
+    mv -f "$tmp_file" "$PREFIX/bin/annihilation"
 
     chmod +x "$PREFIX/bin/annihilation"
     printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
@@ -371,9 +384,6 @@ check_widget
 backup_shortcuts
 install_dependencies
 install_annihilation
-chmod +x "$PREFIX/bin/annihilation"
-printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
-toast '✓ Installed annihilation'
 printf '\n'
 ensure_path
 printf '\n'
@@ -411,10 +421,10 @@ pm list packages --user 0 $pm_flags 2>&1 </dev/null | while IFS= read -r line; d
 
     label=$(aapt dump badging "$apk_path" 2>/dev/null |
         grep "application-label:" |
-        sed "s/.*application-label:'//; s/'//")
+        sed "s/.*application-label:'//; s/'$//" | tr '/' '-')
 
     if [ -n "$activity" ] && [ -n "$label" ]; then
-        printf 'am start --user 0 -n "%s/%s"\n' "$pkg" "$activity" > "$HOME/.shortcuts/$label"
+        printf "am start --user 0 -n '%s/%s'\n" "$pkg" "$activity" > "$HOME/.shortcuts/$label"
     fi
 done
 
@@ -426,7 +436,5 @@ printf '%s\n%s\n' \
 
 printf '✓ All process completed, list apps saved at %s/.shortcuts\n' "$HOME"
 toast '✓ All process completed, list apps saved at ~/.shortcuts'
-
-termux-wake-unlock
 
 # </code></pre> -->     </section>    </main>    <div id="postscript"></div>    <footer id="footer"></footer>      <script async src="assets/js/main.js"></script> <script src="https://cdn.jsdelivr.net/npm/@xiee/utils/js/copy-button.min.js" data-selector="pre > code, blockquote" defer></script> <hr></body></html>
