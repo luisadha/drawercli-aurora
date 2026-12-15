@@ -302,7 +302,7 @@ set -xv
        install -m755 "$tmp/$bin_name" "$target"; then
 
         status '✓ drawercli-aurora launcher installation successful!'
-        [ "$LEGACY_LAUNCHER_NAME" = drawercli ] || status "Info: type '$cmd_name' to run it"
+        status "Info: type '$cmd_name' to run it"
     else
         status '× launcher installation failed! Check your internet connection.'
     fi
