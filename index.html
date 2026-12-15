@@ -94,6 +94,7 @@ LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
 # HARUS SEBELUM pemasangan launcher
 if [ "$LEGACY_LAUNCHER_NAME" = drawercli ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
+    echo "drawercli" > "${HOME}"/.local/state/drawercli-aurora/legacy_install.state
 fi
 
 for arg in "$@"; do
@@ -237,6 +238,7 @@ ask_to_install_nene() {
 
 ask_to_install_launcher() {
 set -xv
+    local dir_state="${HOME}/.local/state/drawercli-aurora/legacy_install.state"
     local bin_name="drawercli-aurora-rs"
     local cmd_name="$bin_name"
     [ "$LEGACY_LAUNCHER_NAME" = drawercli ] && cmd_name=drawercli
@@ -246,10 +248,12 @@ set -xv
     local launcher_auto=false tmp
 
     # sudah terpasang = target berupa binary (ELF), bukan skrip drawercli lama
-    if [ "$(head -c 4 "$target" 2>/dev/null | tail -c 3)" = ELF ]; then
-        status 'Info: drawercli-aurora launcher already installed, skipping'
-        return 0
-    fi
+    read -r state < "$dir_state" 2>/dev/null
+     if [ "$state" = "drawercli" ] && [ "$(dd if="$target" bs=1 skip=1 count=3 2>/dev/null)" = "ELF" ]; then
+      status 'Info: drawercli-aurora launcher already installed, skipping'
+      return 0
+     fi
+
 
     if [ "$BOOT_MODE" = true ]; then
         toast "Boot mode: skipping drawercli-aurora launcher installation"
