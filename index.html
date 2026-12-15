@@ -237,7 +237,7 @@ ask_to_install_nene() {
 
 
 ask_to_install_launcher() {
-set -xv
+
     local dir_state="${HOME}/.local/state/drawercli-aurora/legacy_install.state"
     local bin_name="drawercli-aurora-rs"
     local cmd_name="$bin_name"
@@ -315,7 +315,6 @@ set -xv
     fi
 
     rm -rf "$tmp"
- set +xv
 }
 
 latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
