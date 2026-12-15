@@ -247,12 +247,7 @@ set -xv
     local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
     local launcher_auto=false tmp
 
-    # sudah terpasang = target berupa binary (ELF), bukan skrip drawercli lama
-    read -r state < "$dir_state" 2>/dev/null
-     if [ "$state" = "drawercli" ] && [ "$(dd if="$target" bs=1 skip=1 count=3 2>/dev/null)" = "ELF" ]; then
-      status 'Info: drawercli-aurora launcher already installed, skipping'
-      return 0
-     fi
+    
 
 
     if [ "$BOOT_MODE" = true ]; then
@@ -286,6 +281,12 @@ set -xv
             fi
             ;;
     esac
+
+    read -r state < "$dir_state" 2>/dev/null
+     if [ "$state" = "drawercli" ] && [ "$(dd if="$target" bs=1 skip=1 count=3 2>/dev/null)" = "ELF" ]; then
+      status 'Info: drawercli-aurora launcher already installed, skipping'
+      return 0
+     fi
 
     if [ "$INSTALL_LAUNCHER" != true ]; then
         [ "$launcher_auto" = true ] && status '(auto) skipping launcher installation'
