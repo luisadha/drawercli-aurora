@@ -241,8 +241,10 @@ set -xv
     local dir_state="${HOME}/.local/state/drawercli-aurora/legacy_install.state"
     local bin_name="drawercli-aurora-rs"
     local cmd_name="$bin_name"
-    [ "$LEGACY_LAUNCHER_NAME" = drawercli ] && cmd_name=drawercli
-    local target="$PREFIX/bin/$cmd_name"
+    local state=""
+    [ -r "$dir_state" ] && read -r state < "$dir_state" 2>/dev/null
+    { [ "$LEGACY_LAUNCHER_NAME" = drawercli ] || [ "$state" = drawercli ]; } && cmd_name=drawercli
+    local target=$(command -v "$cmd_name" 2>/dev/null || printf '%s' "$PREFIX/bin/$cmd_name")
     local asset="$bin_name-aarch64-linux-android.tar.gz"
     local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
     local launcher_auto=false tmp
@@ -282,11 +284,11 @@ set -xv
             ;;
     esac
 
-    read -r state < "$dir_state" 2>/dev/null
-     if [ "$state" = "drawercli" ] && [ "$(dd if="$target" bs=1 skip=1 count=3 2>/dev/null)" = "ELF" ]; then
-      status 'Info: drawercli-aurora launcher already installed, skipping'
-      return 0
-     fi
+    if [ "$state" = "drawercli" ] && [ -f "$target" ] && [ "$(dd if="$target" bs=1 skip=1 count=3 2>/dev/null)" = "ELF" ]; then
+        status 'Info: drawercli-aurora launcher already installed, skipping'
+
+        return 0
+    fi
 
     if [ "$INSTALL_LAUNCHER" != true ]; then
         [ "$launcher_auto" = true ] && status '(auto) skipping launcher installation'
