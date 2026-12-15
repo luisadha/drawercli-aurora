@@ -85,7 +85,7 @@ INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
 REPLY="${REPLY:-}"
- 
+mkdir -p "${HOME}"/.local/state/drawercli-aurora
 # Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
 # Jika "drawercli": launcher dipasang (kecuali INSTALL_LAUNCHER=false)
 # dan disimpan langsung sebagai drawercli (tanpa file drawercli-aurora-rs).
