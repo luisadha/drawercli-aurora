@@ -94,6 +94,8 @@ LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
 # HARUS SEBELUM pemasangan launcher
 if [ "$LEGACY_LAUNCHER_NAME" = drawercli ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
+else
+    INSTALL_LAUNCHER=
 fi
 
 # Catatan keputusan pengguna (KUNCI=nilai per baris), disimpan antar-eksekusi.
