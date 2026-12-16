@@ -74,6 +74,7 @@
 # Variabel lingkungan (true/false):
 #   INCLUDE_SYSTEM_APPS   ikutkan aplikasi sistem
 #   INSTALL_NENE          instal nene (menimpa termux-url-opener)
+#   INSTALL_LAUNCHER      instal launcher drawercli-aurora-rs
 #--------------------------------------------------------------------------------
 set -xv
 version="1.0.7"
@@ -87,19 +88,19 @@ INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
 REPLY="${REPLY:-}"
  
 # Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
-# Jika "drawercli": launcher dipasang (kecuali INSTALL_LAUNCHER=false)
-# dan disimpan langsung sebagai drawercli (tanpa file drawercli-aurora-rs).
+# Jika diisi (mis. "drawercli"): launcher otomatis dipasang (kecuali INSTALL_LAUNCHER=false)
+# dan disimpan dengan nama tersebut.
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
  
-# HARUS SEBELUM pemasangan launcher
-if [ "$LEGACY_LAUNCHER_NAME" = drawercli ]; then
+# HARUS SEBELUM pemasangan launcher:
+# Jika LEGACY_LAUNCHER_NAME memiliki nilai, INSTALL_LAUNCHER otomatis true (jika belum diset).
+# Jika kosong, INSTALL_LAUNCHER tetap mengikuti env mandiri atau kosong agar ask() berjalan.
+if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
-else
-    INSTALL_LAUNCHER=
 fi
 
-# Catatan keputusan pengguna (KUNCI=nilai per baris), disimpan antar-eksekusi.
-# Hapus file ini untuk ditanya ulang.
+# Catatan state launcher (KUNCI=nilai per baris), disimpan antar-eksekusi
+# untuk melacak nama binary launcher yang terpasang.
 STATE_FILE="$HOME/.shortcuts/.aurora/drawercli-aurora-state"
 
 state_get() {
@@ -115,12 +116,6 @@ state_set() {
     printf '%s=%s\n' "$1" "$2" >> "$STATE_FILE.tmp"
     mv -f "$STATE_FILE.tmp" "$STATE_FILE"
 }
-
-# Prompt dilewati jika salah satu terpenuhi: variabel diisi, LEGACY_LAUNCHER_NAME
-# diisi (otomatis true), atau sudah ada catatan di STATE_FILE (meski nilainya false)
-if [ -z "$INSTALL_LAUNCHER" ]; then
-    INSTALL_LAUNCHER="$(state_get INSTALL_LAUNCHER)"
-fi
 
 for arg in "$@"; do
     case "$arg" in
@@ -270,18 +265,18 @@ ask_to_install_launcher() {
 
     local bin_name="drawercli-aurora-rs"
     local cmd_name="$bin_name"
-    [ "$LEGACY_LAUNCHER_NAME" = drawercli ] && cmd_name=drawercli
+    [ -n "$LEGACY_LAUNCHER_NAME" ] && cmd_name="$LEGACY_LAUNCHER_NAME"
     local target="$PREFIX/bin/$cmd_name"
     local asset="$bin_name-aarch64-linux-android.tar.gz"
     local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
     local launcher_auto=false tmp found installed_name n
 
-    # Hanya boleh ada SATU launcher: drawercli ATAU drawercli-aurora-rs.
-    # Cek catatan state dulu, lalu file kedua nama (untuk instalasi sebelum ada state).
+    # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
+    # Cek catatan state dulu, lalu file kandidat nama (untuk instalasi sebelum ada state).
     # Jika salah satu sudah ada, berhenti, termasuk jika yang ditemukan adalah kembarannya.
     found=""
     installed_name="$(state_get LAUNCHER_NAME)"
-    for n in $installed_name drawercli drawercli-aurora-rs; do
+    for n in $installed_name $LEGACY_LAUNCHER_NAME drawercli drawercli-aurora-rs; do
         if is_launcher "$PREFIX/bin/$n"; then
             found="$n"
             break
@@ -322,8 +317,6 @@ ask_to_install_launcher() {
                     y|Y) INSTALL_LAUNCHER=true ;;
                     *)   INSTALL_LAUNCHER=false ;;
                 esac
-                # catat jawaban nyata saja (jawaban kosong = tanpa tty, jangan dicatat)
-                [ -n "$REPLY" ] && state_set INSTALL_LAUNCHER "$INSTALL_LAUNCHER"
             fi
             ;;
     esac
@@ -346,7 +339,6 @@ ask_to_install_launcher() {
        tar -xzf "$tmp/$asset" -C "$tmp" &&
        install -m755 "$tmp/$bin_name" "$target"; then
 
-        state_set INSTALL_LAUNCHER true
         state_set LAUNCHER_NAME "$cmd_name"
         status '✓ drawercli-aurora launcher installation successful!'
         status "Info: type '$cmd_name' to run it"
