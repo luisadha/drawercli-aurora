@@ -76,7 +76,7 @@
 #   INSTALL_NENE          instal nene (menimpa termux-url-opener)
 #   INSTALL_LAUNCHER      instal launcher drawercli-aurora-rs
 #--------------------------------------------------------------------------------
-
+set -xv
 version="1.0.7"
 termux-wake-lock
 trap 'termux-wake-unlock' EXIT     # dilepas juga saat skrip berhenti karena error
@@ -138,6 +138,40 @@ toast() {
 status() {
     printf '%s\n' "$*"
     toast "$*"
+}
+
+progress() {
+    current="$1"
+    total="$2"
+    label="${3:-}"
+    width=20
+
+    [ "$total" -le 0 ] && total=1
+    pct=$((current * 100 / total))
+    [ "$pct" -gt 100 ] && pct=100
+    filled=$((pct * width / 100))
+    empty=$((width - filled))
+
+    bar=$(printf '%*s' "$filled" '' | tr ' ' '#')
+    pad=$(printf '%*s' "$empty" '' | tr ' ' '-')
+
+    if [ -w /dev/tty ]; then
+        printf '\r[%s%s] %3d%% %s' "$bar" "$pad" "$pct" "$label" > /dev/tty
+        [ "$current" -eq "$total" ] && printf '\n' > /dev/tty
+    else
+        printf '[%s%s] %3d%% %s\n' "$bar" "$pad" "$pct" "$label"
+    fi
+}
+
+total_steps=8
+step=0
+
+run_step() {
+    step=$((step + 1))
+    step_label="$1"
+    shift
+    progress "$step" "$total_steps" "$step_label"
+    "$@"
 }
 
 # Pastikan ~/bin ada dan PATH-nya tertulis di ~/.bashrc (tanpa duplikat)
@@ -263,18 +297,21 @@ is_launcher() {
 
 ask_to_install_launcher() {
 
-    local bin_name="drawercli-aurora-rs"
-    local cmd_name="$bin_name"
+    bin_name="drawercli-aurora-rs"
+    cmd_name="$bin_name"
     [ -n "$LEGACY_LAUNCHER_NAME" ] && cmd_name="$LEGACY_LAUNCHER_NAME"
-    local target="$PREFIX/bin/$cmd_name"
-    local asset="$bin_name-aarch64-linux-android.tar.gz"
-    local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
-    local launcher_auto=false tmp found installed_name n
+    target="$PREFIX/bin/$cmd_name"
+    asset="$bin_name-aarch64-linux-android.tar.gz"
+    source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
+    launcher_auto=false
+    tmp=""
+    found=""
+    installed_name=""
+    n=""
 
     # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
     # Cek catatan state dulu, lalu file kandidat nama (untuk instalasi sebelum ada state).
     # Jika salah satu sudah ada, berhenti, termasuk jika yang ditemukan adalah kembarannya.
-    found=""
     installed_name="$(state_get LAUNCHER_NAME)"
     for n in $installed_name $LEGACY_LAUNCHER_NAME drawercli drawercli-aurora-rs; do
         if is_launcher "$PREFIX/bin/$n"; then
@@ -411,21 +448,21 @@ install_annihilation() {
     toast '✓ Installed annihilation'
 }
 
-check_widget
-backup_shortcuts
-install_dependencies
-install_annihilation
+run_step "Checking Termux widget..." check_widget
+run_step "Backing up shortcuts..." backup_shortcuts
+run_step "Installing dependencies..." install_dependencies
+run_step "Installing annihilation..." install_annihilation
 printf '\n'
-ensure_path
+run_step "Ensuring PATH..." ensure_path
 printf '\n'
-ask_to_install_nene
+run_step "Checking nene..." ask_to_install_nene
 printf '\n'
-ask_to_install_launcher
+run_step "Checking launcher..." ask_to_install_launcher
 printf '\n'
 printf '\nInfo: Clean up before installs\n'
 toast 'Info: Clean up before installs'
 printf '\n\n'
-ask_to_adding_sys_apps
+run_step "Checking system apps option..." ask_to_adding_sys_apps
 printf '\n'
 
 # Gunakan string biasa (bukan array) agar kompatibel dengan sh/dash
@@ -438,9 +475,19 @@ else
 fi
 printf '\n'
 
-# $pm_flags sengaja tanpa kutip agar kosong = tidak ada argumen
-pm list packages --user 0 $pm_flags 2>&1 </dev/null | while IFS= read -r line; do
-    pkg=${line#package:}
+pkgs=$(pm list packages --user 0 $pm_flags 2>/dev/null | sed 's/^package://')
+if [ -n "$pkgs" ]; then
+    total=$(printf '%s\n' "$pkgs" | wc -l | tr -d ' ')
+else
+    total=0
+fi
+
+current=0
+
+# $pm_flags sengaja tanpa kutip agar kosong = tidak ada argumen; heredoc agar POSIX
+while IFS= read -r pkg; do
+    [ -z "$pkg" ] && continue
+    current=$((current + 1))
 
     activity=$(pm resolve-activity --user 0 \
         -a android.intent.action.MAIN \
@@ -456,7 +503,11 @@ pm list packages --user 0 $pm_flags 2>&1 </dev/null | while IFS= read -r line; d
     if [ -n "$activity" ] && [ -n "$label" ]; then
         printf "am start --user 0 -n '%s/%s'\n" "$pkg" "$activity" > "$HOME/.shortcuts/$label"
     fi
-done
+
+    progress "$current" "$total" "Extracting $pkg..."
+done <<EOF
+$pkgs
+EOF
 
 rm -f "$HOME"/.shortcuts/Termux
 printf '%s\n%s\n' \
