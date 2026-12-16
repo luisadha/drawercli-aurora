@@ -452,13 +452,9 @@ run_step "Checking Termux widget..." check_widget
 run_step "Backing up shortcuts..." backup_shortcuts
 run_step "Installing dependencies..." install_dependencies
 run_step "Installing annihilation..." install_annihilation
-printf '\n'
 run_step "Ensuring PATH..." ensure_path
-printf '\n'
 run_step "Checking nene..." ask_to_install_nene
-printf '\n'
 run_step "Checking launcher..." ask_to_install_launcher
-printf '\n'
 printf '\nInfo: Clean up before installs\n'
 toast 'Info: Clean up before installs'
 printf '\n\n'
