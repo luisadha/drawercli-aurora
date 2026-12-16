@@ -259,6 +259,11 @@ ask_to_install_nene() {
 
 
 
+# true jika file adalah binary (ELF), bukan skrip drawercli lama
+is_launcher() {
+    [ "$(head -c 4 "$1" 2>/dev/null | tail -c 3)" = ELF ]
+}
+
 ask_to_install_launcher() {
 
     local bin_name="drawercli-aurora-rs"
@@ -267,11 +272,23 @@ ask_to_install_launcher() {
     local target="$PREFIX/bin/$cmd_name"
     local asset="$bin_name-aarch64-linux-android.tar.gz"
     local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
-    local launcher_auto=false tmp
+    local launcher_auto=false tmp found installed_name n
 
-    # sudah terpasang = target berupa binary (ELF), bukan skrip drawercli lama
-    if [ "$(head -c 4 "$target" 2>/dev/null | tail -c 3)" = ELF ]; then
-        status 'Info: drawercli-aurora launcher already installed, skipping'
+    # Hanya boleh ada SATU launcher: drawercli ATAU drawercli-aurora-rs.
+    # Cek catatan state dulu, lalu file kedua nama (untuk instalasi sebelum ada state).
+    # Jika salah satu sudah ada, berhenti, termasuk jika yang ditemukan adalah kembarannya.
+    found=""
+    installed_name="$(state_get LAUNCHER_NAME)"
+    for n in $installed_name drawercli drawercli-aurora-rs; do
+        if is_launcher "$PREFIX/bin/$n"; then
+            found="$n"
+            break
+        fi
+    done
+    if [ -n "$found" ]; then
+        state_set LAUNCHER_NAME "$found"
+        status '✓ drawercli-aurora launcher successfully installed'
+        status "Info: type '$found' to run it"
         return 0
     fi
 
@@ -328,6 +345,7 @@ ask_to_install_launcher() {
        install -m755 "$tmp/$bin_name" "$target"; then
 
         state_set INSTALL_LAUNCHER true
+        state_set LAUNCHER_NAME "$cmd_name"
         status '✓ drawercli-aurora launcher installation successful!'
         status "Info: type '$cmd_name' to run it"
     else
