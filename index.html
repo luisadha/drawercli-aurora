@@ -91,7 +91,7 @@ REPLY="${REPLY:-}"
 # Jika diisi (mis. "drawercli"): launcher otomatis dipasang (kecuali INSTALL_LAUNCHER=false)
 # dan disimpan dengan nama tersebut.
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
- 
+symb=''
 # HARUS SEBELUM pemasangan launcher:
 # Jika LEGACY_LAUNCHER_NAME memiliki nilai, INSTALL_LAUNCHER otomatis true (jika belum diset).
 # Jika kosong, INSTALL_LAUNCHER tetap mengikuti env mandiri atau kosong agar ask() berjalan.
@@ -448,17 +448,17 @@ install_annihilation() {
     toast '✓ Installed annihilation'
 }
 
-run_step "⸜(｡˃ ᵕ ˂ )⸝♡" check_widget
-run_step "૮₍ ´ ꒳ `₎ა" backup_shortcuts
-run_step "(˶ᵔ ᵕ ᵔ˶)" install_dependencies
-run_step "(˶>⩊<˶)" install_annihilation
-run_step "૮꒰ ˶• ༝ •˶꒱ა ♡" ensure_path
-run_step "ꉂ(˵˃ ᗜ ˂˵)" ask_to_install_nene
-run_step "(๑ᵔ⤙ᵔ๑)" ask_to_install_launcher
+run_step "𓋰" check_widget
+run_step "𓋰" backup_shortcuts
+run_step "𓋰" install_dependencies
+run_step "𓋰" install_annihilation
+run_step "𓋰" ensure_path
+run_step "𓋰" ask_to_install_nene
+run_step "𓋰" ask_to_install_launcher
 printf '\nInfo: Clean up before installs\n'
 toast 'Info: Clean up before installs'
 printf '\n\n'
-run_step "(˶ˆᗜˆ˵)" ask_to_adding_sys_apps
+run_step "𓋰" ask_to_adding_sys_apps
 printf '\n'
 
 # Gunakan string biasa (bukan array) agar kompatibel dengan sh/dash
