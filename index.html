@@ -99,7 +99,7 @@ fi
 # Catatan keputusan pengguna (KUNCI=nilai per baris), disimpan antar-eksekusi.
 # Hapus file ini untuk ditanya ulang.
 STATE_FILE="$HOME/.shortcut/.aurora/drawercli-aurora-state"
-
+touch "$STATE_FILE"
 state_get() {
     [ -f "$STATE_FILE" ] || return 0
     sed -n "s/^$1=//p" "$STATE_FILE" | tail -n 1
