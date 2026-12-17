@@ -285,7 +285,8 @@ status "Nene & termux-url-opener integration .."
        chmod +x "$target" &&
        cp -f "$target" "$HOME/bin/termux-url-opener"; then
 
-        printf '✓ nene installation successful!\n'
+        printf '✓ nene installation successful!'
+        printf '\n'
     else
         rm -f "$target"
         printf '× nene installation failed! Check your internet connection.\n'
@@ -385,8 +386,9 @@ status "Preparing Drawercli Aurora RS addon .."
 
         state_set LAUNCHER_NAME "$cmd_name"
         printf '✓ drawercli-aurora launcher installation successful!'
-        printf '\n\n'
+        
         status "Info: type '$cmd_name' to run it"
+        printf '\n'
     else
         status '× launcher installation failed! Check your internet connection.'
     fi
