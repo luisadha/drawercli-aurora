@@ -176,6 +176,7 @@ run_step() {
 
 # Pastikan ~/bin ada dan PATH-nya tertulis di ~/.bashrc (tanpa duplikat)
 ensure_path() {
+ status 'Info: Preparing ..'
     mkdir -p "$HOME/bin"
     touch "$HOME/.bashrc"
     if grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc"; then
@@ -398,7 +399,6 @@ check_widget() {
     else
         printf '× Addon Termux:Widget not installed on your phone!\n'
         toast '× Addon Termux:Widget not installed on your phone!'
-
         exit 2
     fi
 }
@@ -413,14 +413,14 @@ backup_shortcuts() {
 }
 
 install_dependencies() {
-    status 'Info: Installing dependencies..'
+    status 'Info: Installing dependencies.. (1/2)'
     mkdir -p "$PREFIX/bin"
-    printf '\n'
     DEBIAN_FRONTEND=noninteractive pkg install -y aapt </dev/null
     printf '\n'
 }
 
 install_annihilation() {
+    status 'Info: Installing dependencies.. (2/2)'
     # unduh ke file sementara agar file lama tidak rusak jika gagal
     tmp_file="$PREFIX/bin/annihilation.tmp"
 
@@ -449,10 +449,10 @@ install_annihilation() {
 }
 
 run_step "$symb" check_widget
+run_step "$symb" ensure_path
 run_step "$symb" backup_shortcuts
 run_step "$symb" install_dependencies
 run_step "$symb" install_annihilation
-run_step "$symb" ensure_path
 run_step "$symb" ask_to_install_nene
 run_step "$symb" ask_to_install_launcher
 printf '\nInfo: Clean up before installs\n'
