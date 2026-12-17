@@ -355,7 +355,7 @@ status "Preparing Drawercli Aurora RS addon .."
                 INSTALL_LAUNCHER=false
                 launcher_auto=true
             else
-                printf "   › Tip: Install 'Drawercli Aurora Launcher' to pick & open Android apps from an fzf list with icons."
+                printf "   › Tip: Install 'Drawercli Aurora Launcher' to pick & open Android apps from an fzf list with icons.\n"
                 ask    "   › Install? [y/N]: "
                 case "$REPLY" in
                     y|Y) INSTALL_LAUNCHER=true ;;
@@ -462,9 +462,9 @@ run_step "$symb" install_dependencies
 run_step "$symb" install_annihilation
 run_step "$symb" ask_to_install_nene
 run_step "$symb" ask_to_install_launcher
-printf '\nInfo: Clean up before installs\n'
-toast 'Info: Clean up before installs'
-printf '\n\n'
+#printf '\nInfo: Clean up before installs\n'
+#toast 'Info: Clean up before installs'
+#printf '\n\n'
 run_step "$symb" ask_to_adding_sys_apps
 printf '\n'
 
