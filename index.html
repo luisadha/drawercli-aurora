@@ -181,6 +181,7 @@ ensure_path() {
     touch "$HOME/.bashrc"
     if grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc"; then
         status '✓ PATH ~/bin already in ~/.bashrc, nothing changed'
+        printf '\n'
     else
         echo 'export PATH="$HOME/bin:$PATH"' >> "$HOME/.bashrc"
         status '✓ Added ~/bin to PATH in ~/.bashrc (active on next terminal session)'
@@ -240,6 +241,7 @@ status "Nene & termux-url-opener integration .."
 
     if [ -f "$target" ]; then
         status "Already installed, skipping."
+        printf '\n'
         return 0
     fi
 
@@ -310,8 +312,8 @@ status "Preparing Drawercli Aurora RS addon .."
     found=""
     installed_name=""
     n=""
-    via="${LEGACY_LAUNCHER_NAME:+by overwriting $LEGACY_LAUNCHER_NAME}"
-    #via="${via:-by legacy overwrite}"
+    via="${found:+by overwriting $LEGACY_LAUNCHER_NAME}"
+    via="${via:-by legacy overwrite}"
 
 
     # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
