@@ -233,13 +233,15 @@ ask_to_adding_sys_apps() {
 }
 
 ask_to_install_nene() {
+status " ${symb} Nene & termux-url-opener integration .."
 
+   
     target="$HOME/bin/nene-dl.sh"
     source_url="https://raw.githubusercontent.com/luisadha/nene/refs/heads/main/bin/nene"
     nene_auto=false
 
     if [ -f "$target" ]; then
-        status 'Info: nene already installed, skipping'
+        status "   └─ Already installed, skipping."
         return 0
     fi
 
@@ -257,7 +259,8 @@ ask_to_install_nene() {
                 INSTALL_NENE=false
                 nene_auto=true
             else
-                ask 'Install nene to enable future app list updates via sharing feature? [y/N]:'
+             printf "   › Tip: Enable 'termux-url-opener' for one-tap refresh from Share menu."
+                ask '   › Activate? [y/N]: '
                 case "$REPLY" in
                     y|Y) INSTALL_NENE=true ;;
                     *)   INSTALL_NENE=false ;;
@@ -297,7 +300,7 @@ is_launcher() {
 }
 
 ask_to_install_launcher() {
-
+ 
     bin_name="drawercli-aurora-rs"
     cmd_name="$bin_name"
     [ -n "$LEGACY_LAUNCHER_NAME" ] && cmd_name="$LEGACY_LAUNCHER_NAME"
