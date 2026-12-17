@@ -233,15 +233,13 @@ ask_to_adding_sys_apps() {
 }
 
 ask_to_install_nene() {
-status " ${symb} Nene & termux-url-opener integration .."
-
-   
+status "Nene & termux-url-opener integration .."
     target="$HOME/bin/nene-dl.sh"
     source_url="https://raw.githubusercontent.com/luisadha/nene/refs/heads/main/bin/nene"
     nene_auto=false
 
     if [ -f "$target" ]; then
-        status "   └─ Already installed, skipping."
+        status "Already installed, skipping."
         return 0
     fi
 
@@ -259,7 +257,7 @@ status " ${symb} Nene & termux-url-opener integration .."
                 INSTALL_NENE=false
                 nene_auto=true
             else
-             printf "   › Tip: Enable 'termux-url-opener' for one-tap refresh from Share menu."
+             printf "   › Tip: Enable 'termux-url-opener' for one-tap refresh from Share menu.\n"
                 ask '   › Activate? [y/N]: '
                 case "$REPLY" in
                     y|Y) INSTALL_NENE=true ;;
@@ -300,7 +298,7 @@ is_launcher() {
 }
 
 ask_to_install_launcher() {
- 
+status "Preparing Drawercli Aurora RS addon .."
     bin_name="drawercli-aurora-rs"
     cmd_name="$bin_name"
     [ -n "$LEGACY_LAUNCHER_NAME" ] && cmd_name="$LEGACY_LAUNCHER_NAME"
@@ -325,7 +323,7 @@ ask_to_install_launcher() {
     done
     if [ -n "$found" ]; then
         state_set LAUNCHER_NAME "$found"
-        printf "✓ drawercli-aurora launcher already installed, skipping - type '$found' to run it\n\n"
+        printf "Already installed, skipping - type '$found' to run it\n\n"
         return 0
     fi
 
@@ -352,7 +350,8 @@ ask_to_install_launcher() {
                 INSTALL_LAUNCHER=false
                 launcher_auto=true
             else
-                ask 'Install drawercli-aurora launcher (fzf app picker)? [y/N]:'
+                printf "   › Tip: Install 'Drawercli Aurora Launcher' to pick & open Android apps from an fzf list with icons."
+                ask    "   › Install? [y/N]: "
                 case "$REPLY" in
                     y|Y) INSTALL_LAUNCHER=true ;;
                     *)   INSTALL_LAUNCHER=false ;;
