@@ -321,7 +321,7 @@ ask_to_install_launcher() {
     done
     if [ -n "$found" ]; then
         state_set LAUNCHER_NAME "$found"
-        status '✓ drawercli-aurora launcher successfully installed'
+        printf 'Info: drawercli-aurora launcher already installed, skipping\n\n'
         status "Info: type '$found' to run it"
         return 0
     fi
@@ -377,7 +377,7 @@ ask_to_install_launcher() {
        install -m755 "$tmp/$bin_name" "$target"; then
 
         state_set LAUNCHER_NAME "$cmd_name"
-        status '✓ drawercli-aurora launcher installation successful!'
+        printf '✓ drawercli-aurora launcher installation successful!\n\n'
         status "Info: type '$cmd_name' to run it"
     else
         status '× launcher installation failed! Check your internet connection.'
