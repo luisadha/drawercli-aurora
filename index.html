@@ -310,6 +310,9 @@ status "Preparing Drawercli Aurora RS addon .."
     found=""
     installed_name=""
     n=""
+    via="${LEGACY_LAUNCHER_NAME:+by overwriting $LEGACY_LAUNCHER_NAME}"
+    #via="${via:-by legacy overwrite}"
+
 
     # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
     # Cek catatan state dulu, lalu file kandidat nama (untuk instalasi sebelum ada state).
@@ -323,7 +326,7 @@ status "Preparing Drawercli Aurora RS addon .."
     done
     if [ -n "$found" ]; then
         state_set LAUNCHER_NAME "$found"
-        printf "Already installed, skipping - type '$found' to run it\n\n"
+        printf "Already installed ${via}, skipping - type '$found' to run it\n\n"
         return 0
     fi
 
@@ -379,7 +382,8 @@ status "Preparing Drawercli Aurora RS addon .."
        install -m755 "$tmp/$bin_name" "$target"; then
 
         state_set LAUNCHER_NAME "$cmd_name"
-        printf '✓ drawercli-aurora launcher installation successful!\n\n'
+        printf '✓ drawercli-aurora launcher installation successful!'
+        printf '\n\n'
         status "Info: type '$cmd_name' to run it"
     else
         status '× launcher installation failed! Check your internet connection.'
@@ -405,7 +409,7 @@ check_widget() {
 }
 
 backup_shortcuts() {
-    status 'Info: Processing backup...'
+    status 'Info: Processing backup ..'
     backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
     mkdir -p "$backup_dir"
     find "$HOME/.shortcuts" -maxdepth 1 -type f -exec cp -p {} "$backup_dir"/ \;
@@ -414,14 +418,14 @@ backup_shortcuts() {
 }
 
 install_dependencies() {
-    status 'Info: Installing dependencies.. (1/2)'
+    status 'Info: Installing dependencies .. (1/2)'
     mkdir -p "$PREFIX/bin"
     DEBIAN_FRONTEND=noninteractive pkg install -y aapt </dev/null
     printf '\n'
 }
 
 install_annihilation() {
-    status 'Info: Installing dependencies.. (2/2)'
+    status 'Info: Installing dependencies .. (2/2)'
     # unduh ke file sementara agar file lama tidak rusak jika gagal
     tmp_file="$PREFIX/bin/annihilation.tmp"
 
