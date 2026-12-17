@@ -180,7 +180,7 @@ ensure_path() {
     mkdir -p "$HOME/bin"
     touch "$HOME/.bashrc"
     if grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc"; then
-        status 'Info: PATH ~/bin already in ~/.bashrc, nothing changed'
+        status '✓ PATH ~/bin already in ~/.bashrc, nothing changed'
     else
         echo 'export PATH="$HOME/bin:$PATH"' >> "$HOME/.bashrc"
         status '✓ Added ~/bin to PATH in ~/.bashrc (active on next terminal session)'
@@ -282,10 +282,10 @@ ask_to_install_nene() {
        chmod +x "$target" &&
        cp -f "$target" "$HOME/bin/termux-url-opener"; then
 
-        status '✓ nene installation successful!'
+        printf '✓ nene installation successful!\n'
     else
         rm -f "$target"
-        status '× nene installation failed! Check your internet connection.'
+        printf '× nene installation failed! Check your internet connection.\n'
     fi
 }
 
@@ -322,8 +322,7 @@ ask_to_install_launcher() {
     done
     if [ -n "$found" ]; then
         state_set LAUNCHER_NAME "$found"
-        printf 'Info: drawercli-aurora launcher already installed, skipping\n\n'
-        status "Info: type '$found' to run it"
+        printf "✓ drawercli-aurora launcher already installed, skipping - type '$found' to run it\n\n"
         return 0
     fi
 
