@@ -12,9 +12,13 @@
 </a>
 
 ## Launcher… but actually a drawer
-
- ![Demo Aurora](demo-aurora.gif)
-
+<details>
+  <summary><b>See Demo</b></summary>
+  <br>
+  <p align="center">
+    <img src="demo-aurora.gif" alt="Demo Aurora" width="500" />
+  </p>
+</details>
 
 ### ⚡ Descriptions
 
