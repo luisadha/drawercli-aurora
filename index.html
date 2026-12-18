@@ -1,6 +1,5 @@
 #<!DOCTYPE html><html lang="en"><head id="brain"><style type="text/css"> .single blockquote {  background: lightyellow;  padding: 1px 2em; }</style><link rel="stylesheet" href="assets/css/styles.css"><link rel="import" href="section/brain.html" /> <script src="/assets/js/toogle-info.js"></script> <script src="assets/js/btn-share.js"></script><script src="assets/js/btn-share-url.js"></script><script src="assets/js/w3copy.js"></script><script src="assets/js/copy-button.js" data-selector="pre > code, blockquote" defer></script></head><body><b>Table of Contents</b><div class="marquee"><div class="marquee-content"><a href="#description">Descriptions</a><a href="#requirement">Requirements</a><a href="#prerequisite">Prerequisites</a><a href="#installation">Installations</a><a href="#after-boot-installation">Addon Termux Boot</a><a href="#copyright">Copyright</a></div></div><header id="header"></header><main><section>  <!-- <pre><code class="language-shell">
 #!/data/data/com.termux/files/usr/bin/env sh
-version="1.0.7"
 # Business Source License 1.1
 # ===========================
 #
@@ -10,56 +9,56 @@ version="1.0.7"
 # Development Object:       Drawercli Aurora (and all associated scripts/installers)
 # Change License:           GNU General Public License v3.0 (GPL-3.0)
 # Change Date:              2029-10-24
-# Additional Use Grant:     You are granted the right to use the Licensed Work for 
-#                          personal, educational, and non-commercial purposes only. 
-#                          The creation, compilation, or redistribution of automated 
-#                          installers or application packages (APKs) based on this 
-#                          work for monetization, commercial gain, or paid donation 
-#                          rewards is strictly prohibited without the Licensor's 
+# Additional Use Grant:     You are granted the right to use the Licensed Work for
+#                          personal, educational, and non-commercial purposes only.
+#                          The creation, compilation, or redistribution of automated
+#                          installers or application packages (APKs) based on this
+#                          work for monetization, commercial gain, or paid donation
+#                          rewards is strictly prohibited without the Licensor's
 #                          prior written permission.
 #
 #--------------------------------------------------------------------------------
 #
 #Terms of the License:
 #
-#1. Grant of License. Licensor hereby grants you a worldwide, royalty-free, 
-#   non-exclusive, non-transferable, and revocable license to use, copy, 
-#   modify, and distribute the Licensed Work, provided that you comply with 
-#   all the terms, conditions, and restrictions of this License, including 
+#1. Grant of License. Licensor hereby grants you a worldwide, royalty-free,
+#   non-exclusive, non-transferable, and revocable license to use, copy,
+#   modify, and distribute the Licensed Work, provided that you comply with
+#   all the terms, conditions, and restrictions of this License, including
 #   the License Parameters above.
 #
-#2. Restrictions. Any use, copying, modification, or distribution of the 
-#   Licensed Work not expressly permitted by the Additional Use Grant is a 
-#   material breach of this License and constitutes an infringement of the 
+#2. Restrictions. Any use, copying, modification, or distribution of the
+#   Licensed Work not expressly permitted by the Additional Use Grant is a
+#   material breach of this License and constitutes an infringement of the
 #   intellectual property rights of the Licensor.
 #
-#3. Change to Open Source License. On the Change Date, or upon the occurrence 
-#   of the Change Event (if any) specified in the License Parameters, this 
-#   License shall automatically convert, and the Licensor hereby grants you a 
-#   permanent, worldwide, royalty-free, non-exclusive, irrevocable license 
-#   under the terms of the Change License specified above, to use, copy, 
-#   modify, and distribute the Licensed Work for any purpose, including 
+#3. Change to Open Source License. On the Change Date, or upon the occurrence
+#   of the Change Event (if any) specified in the License Parameters, this
+#   License shall automatically convert, and the Licensor hereby grants you a
+#   permanent, worldwide, royalty-free, non-exclusive, irrevocable license
+#   under the terms of the Change License specified above, to use, copy,
+#   modify, and distribute the Licensed Work for any purpose, including
 #   commercial purposes.
 #
-#4. Intellectual Property Notices. You must retain and reproduce all copyright, 
-#   trademark, and other proprietary notices of the Licensor in all copies or 
+#4. Intellectual Property Notices. You must retain and reproduce all copyright,
+#   trademark, and other proprietary notices of the Licensor in all copies or
 #   modifications of the Licensed Work that you make.
 #
-#5. Termination. This License and the rights granted hereunder will terminate 
-#   automatically and immediately upon any breach by you of its terms. Upon 
-#   termination, you must cease all use, copying, modification, and 
+#5. Termination. This License and the rights granted hereunder will terminate
+#   automatically and immediately upon any breach by you of its terms. Upon
+#   termination, you must cease all use, copying, modification, and
 #   distribution of the Licensed Work.
 #
-#6. Disclaimer of Warranty. TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE 
-#   LICENSED WORK IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-#   IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, 
-#   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL 
-#   THE LICENSOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR 
-#   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, 
+#6. Disclaimer of Warranty. TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE
+#   LICENSED WORK IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#   IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+#   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL
+#   THE LICENSOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+#   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
 #   ARISING FROM, OUT OF OR IN CONNECTION WITH THE LICENSED WORK.
 #
-#7. Governing Law. This License shall be governed by and construed in 
-#   accordance with the laws of the jurisdiction where the Licensor resides, 
+#7. Governing Law. This License shall be governed by and construed in
+#   accordance with the laws of the jurisdiction where the Licensor resides,
 #   without regard to its conflict of law principles.
 #
 #--------------------------------------------------------------------------------
@@ -75,16 +74,49 @@ version="1.0.7"
 # Variabel lingkungan (true/false):
 #   INCLUDE_SYSTEM_APPS   ikutkan aplikasi sistem
 #   INSTALL_NENE          instal nene (menimpa termux-url-opener)
+#   INSTALL_LAUNCHER      instal launcher drawercli-aurora-rs
 #--------------------------------------------------------------------------------
 
+version="1.0.7"
 termux-wake-lock
-BOOT_MODE=false
-ASSUME_YES=false
+trap 'termux-wake-unlock' EXIT     # dilepas juga saat skrip berhenti karena error
+BOOT_MODE="${BOOT_MODE:-false}"
+ASSUME_YES="${ASSUME_YES:-false}"
 INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
 REPLY="${REPLY:-}"
-    
+
+# Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
+# Jika diisi (mis. "drawercli"): launcher otomatis dipasang (kecuali INSTALL_LAUNCHER=false)
+# dan disimpan dengan nama tersebut.
+LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
+symb='✦ '
+# HARUS SEBELUM pemasangan launcher:
+# Jika LEGACY_LAUNCHER_NAME memiliki nilai, INSTALL_LAUNCHER otomatis true (jika belum diset).
+# Jika kosong, INSTALL_LAUNCHER tetap mengikuti env mandiri atau kosong agar ask() berjalan.
+if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
+    INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
+fi
+
+# Catatan state launcher (KUNCI=nilai per baris), disimpan antar-eksekusi
+# untuk melacak nama binary launcher yang terpasang.
+STATE_FILE="$HOME/.shortcuts/.aurora/drawercli-aurora-state"
+
+state_get() {
+    [ -f "$STATE_FILE" ] || return 0
+    sed -n "s/^$1=//p" "$STATE_FILE" | tail -n 1
+}
+
+state_set() {
+    # folder dibuat saat dibutuhkan; gagal menulis catatan tidak boleh menghentikan instalasi
+    mkdir -p "${STATE_FILE%/*}" 2>/dev/null || return 0
+    touch "$STATE_FILE" 2>/dev/null || return 0
+    grep -v "^$1=" "$STATE_FILE" > "$STATE_FILE.tmp"
+    printf '%s=%s\n' "$1" "$2" >> "$STATE_FILE.tmp"
+    mv -f "$STATE_FILE.tmp" "$STATE_FILE"
+}
+
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
@@ -98,8 +130,9 @@ if [ "$SCRIPT_DIR" = "$HOME/.termux/boot" ]; then
 fi
 
 toast() {
-    [ "$BOOT_MODE" = true ] && command -v termux-toast >/dev/null 2>&1 &&
+    if [ "$BOOT_MODE" = true ] && command -v termux-toast >/dev/null 2>&1; then
         termux-toast "$*" >> "$HOME"/.drawercli-aurora-boot.log
+    fi
 }
 
 status() {
@@ -107,12 +140,48 @@ status() {
     toast "$*"
 }
 
+progress() {
+    current="$1"
+    total="$2"
+    label="${3:-}"
+    width=20
+
+    [ "$total" -le 0 ] && total=1
+    pct=$((current * 100 / total))
+    [ "$pct" -gt 100 ] && pct=100
+    filled=$((pct * width / 100))
+    empty=$((width - filled))
+
+    bar=$(printf '%*s' "$filled" '' | tr ' ' '#')
+    pad=$(printf '%*s' "$empty" '' | tr ' ' '-')
+
+    if [ -w /dev/tty ]; then
+        printf '\r[%s%s] %3d%% %s' "$bar" "$pad" "$pct" "$label" > /dev/tty
+        [ "$current" -eq "$total" ] && printf '\n' > /dev/tty
+    else
+        printf '[%s%s] %3d%% %s\n' "$bar" "$pad" "$pct" "$label"
+    fi
+}
+
+total_steps=8
+step=0
+
+run_step() {
+    step=$((step + 1))
+    step_label="$1"
+    shift
+    progress "$step" "$total_steps" "$step_label"
+    "$@"
+}
+
 # Pastikan ~/bin ada dan PATH-nya tertulis di ~/.bashrc (tanpa duplikat)
 ensure_path() {
+ status 'Info: Preparing ..'
     mkdir -p "$HOME/bin"
     touch "$HOME/.bashrc"
     if grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc"; then
-        status 'Info: PATH ~/bin already in ~/.bashrc, nothing changed'
+        status '✓ PATH ~/bin already in ~/.bashrc, nothing changed'
+        printf '\n'
     else
         echo 'export PATH="$HOME/bin:$PATH"' >> "$HOME/.bashrc"
         status '✓ Added ~/bin to PATH in ~/.bashrc (active on next terminal session)'
@@ -165,13 +234,14 @@ ask_to_adding_sys_apps() {
 }
 
 ask_to_install_nene() {
-
+status "Nene & termux-url-opener integration .."
     target="$HOME/bin/nene-dl.sh"
     source_url="https://raw.githubusercontent.com/luisadha/nene/refs/heads/main/bin/nene"
     nene_auto=false
 
     if [ -f "$target" ]; then
-        status 'Info: nene already installed, skipping'
+        status "Already installed, skipping."
+        printf '\n'
         return 0
     fi
 
@@ -189,7 +259,8 @@ ask_to_install_nene() {
                 INSTALL_NENE=false
                 nene_auto=true
             else
-                ask 'Install nene to enable future app list updates via sharing feature? [y/N]:'
+             printf "   › Tip: Enable 'termux-url-opener' for one-tap refresh from Share menu.\n"
+                ask '   › Activate? [y/N]: '
                 case "$REPLY" in
                     y|Y) INSTALL_NENE=true ;;
                     *)   INSTALL_NENE=false ;;
@@ -214,24 +285,56 @@ ask_to_install_nene() {
        chmod +x "$target" &&
        cp -f "$target" "$HOME/bin/termux-url-opener"; then
 
-        status '✓ nene installation successful!'
+        printf '✓ nene installation successful!'
+        printf '\n\n'
     else
         rm -f "$target"
-        status '× nene installation failed! Check your internet connection.'
+        printf '× nene installation failed! Check your internet connection.'
+        printf '\n\n'
     fi
 }
 
-ask_to_install_drawercli-aurora_launcher() {
 
-    local bin_name="drawercli-aurora-rs"
-    local target="$PREFIX/bin/$bin_name"
-    local asset="$bin_name-aarch64-linux-android.tar.gz"
-    local source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
-    local launcher_auto=false tmp
 
-    if [ -f "$target" ]; then
-        status 'Info: drawercli-aurora launcher already installed, skipping'
-        status "Info: type 'drawercli-aurora-rs' to run it"
+# true jika file adalah binary (ELF), bukan skrip drawercli lama
+is_launcher() {
+    [ "$(head -c 4 "$1" 2>/dev/null | tail -c 3)" = ELF ]
+}
+
+ask_to_install_launcher() {
+status "Preparing Drawercli Aurora RS addon .."
+    bin_name="drawercli-aurora-rs"
+    cmd_name="$bin_name"
+    [ -n "$LEGACY_LAUNCHER_NAME" ] && cmd_name="$LEGACY_LAUNCHER_NAME"
+    target="$PREFIX/bin/$cmd_name"
+    asset="$bin_name-aarch64-linux-android.tar.gz"
+    source_url="https://github.com/luisadha/drawercli-aurora-rs/releases/latest/download/$asset"
+    launcher_auto=false
+    tmp=""
+    found=""
+    installed_name=""
+    n=""
+
+
+    # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
+    # Cek catatan state dulu, lalu file kandidat nama (untuk instalasi sebelum ada state).
+    # Jika salah satu sudah ada, berhenti, termasuk jika yang ditemukan adalah kembarannya.
+    installed_name="$(state_get LAUNCHER_NAME)"
+    for n in $installed_name $LEGACY_LAUNCHER_NAME drawercli drawercli-aurora-rs; do
+        if is_launcher "$PREFIX/bin/$n"; then
+            found="$n"
+            break
+        fi
+    done
+    via="${found:+by overwriting $found}"
+    via="${via:-by legacy overwrite}"
+    if [ -n "$found" ]; then
+        state_set LAUNCHER_NAME "$found"
+        if [ "$found" = "drawercli" ]; then
+            printf "Already installed %s, skipping - type '%s' to run it\n\n" "$via" "$found"
+        else
+            printf "Already installed, skipping - type '%s' to run it\n\n" "$found"
+        fi
         return 0
     fi
 
@@ -258,7 +361,8 @@ ask_to_install_drawercli-aurora_launcher() {
                 INSTALL_LAUNCHER=false
                 launcher_auto=true
             else
-                ask 'Install drawercli-aurora launcher (fzf app picker)? [y/N]:'
+                printf "   › Tip: Install 'Drawercli Aurora Launcher' to pick & open Android apps from an fzf list with icons.\n"
+                ask    "   › Install? [y/N]: "
                 case "$REPLY" in
                     y|Y) INSTALL_LAUNCHER=true ;;
                     *)   INSTALL_LAUNCHER=false ;;
@@ -285,70 +389,90 @@ ask_to_install_drawercli-aurora_launcher() {
        tar -xzf "$tmp/$asset" -C "$tmp" &&
        install -m755 "$tmp/$bin_name" "$target"; then
 
-        status '✓ drawercli-aurora launcher installation successful!'
-        status "Info: type 'drawercli-aurora-rs' to run it"
+        state_set LAUNCHER_NAME "$cmd_name"
+        printf '✓ drawercli-aurora launcher installation successful!'
+        printf '\n'
+        status  "   › Type '$cmd_name' to run it"
+        printf '\n'
     else
-        rm -f "$target"
         status '× launcher installation failed! Check your internet connection.'
     fi
 
     rm -rf "$tmp"
 }
 
-
 latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
 
-status 'Info: Checking Termux widget ..'
+check_widget() {
+    status 'Info: Checking Termux widget ..'
 
-if [ "$(pm list package --user 0 2>&1 </dev/null | grep com.termux.widget | sed 's/^package://')" = "com.termux.widget" ]; then
-    mkdir -p "$HOME/.shortcuts/"
-    printf '✓ Requirement satisfied\n\n'
-    toast '✓ Requirement satisfied'
-else
-    printf '× Addon Termux:Widget not installed on your phone!\n'
-    toast '× Addon Termux:Widget not installed on your phone!'
+    if [ "$(pm list package --user 0 2>&1 </dev/null | grep com.termux.widget | sed 's/^package://')" = "com.termux.widget" ]; then
+        mkdir -p "$HOME/.shortcuts/"
+        printf '✓ Requirement satisfied\n\n'
+        toast '✓ Requirement satisfied'
+    else
+        printf '× Addon Termux:Widget not installed on your phone!\n\n'
+        toast '× Addon Termux:Widget not installed on your phone!'
+        exit 2
+    fi
+}
 
-    exit 2
-fi
+backup_shortcuts() {
+    status 'Info: Processing backup ..'
+    backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
+    mkdir -p "$backup_dir"
+    find "$HOME/.shortcuts" -maxdepth 1 -type f -exec cp -p {} "$backup_dir"/ \;
+    printf '✓ Backup done %s\n\n' "$backup_dir"
+    toast '✓ Backup done'
+}
 
-status 'Info: Processing backup...'
-backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
-mkdir -p "$backup_dir"
-find "$HOME/.shortcuts" -maxdepth 1 -type f -exec cp -p {} "$backup_dir"/ \;
-printf '✓ Backup done %s\n\n' "$backup_dir"
-toast '✓ Backup done'
+install_dependencies() {
+    status 'Info: Installing dependencies .. (1/2)'
+    mkdir -p "$PREFIX/bin"
+    DEBIAN_FRONTEND=noninteractive pkg install -y aapt </dev/null
+    printf '\n'
+}
 
-status 'Info: Installing dependencies..'
-mkdir -p "$PREFIX/bin"
-printf '\n'
-DEBIAN_FRONTEND=noninteractive pkg install -y aapt
-printf '\n'
+install_annihilation() {
+    status 'Info: Installing dependencies .. (2/2)'
+    # unduh ke file sementara agar file lama tidak rusak jika gagal
+    tmp_file="$PREFIX/bin/annihilation.tmp"
 
-# wget tetap prioritas, tanpa ubah redirection
-if command -v wget >/dev/null 2>&1; then
-    wget -qO "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
-elif command -v curl >/dev/null 2>&1; then
-    curl -fsSL -o "$PREFIX/bin/annihilation" "$latest_anihillation_gists"
-else
-    printf 'Error: neither wget nor curl found!\n' >&2
-    toast 'Error: neither wget nor curl found!'
-    exit 1
-fi
+    # wget tetap prioritas, tanpa ubah redirection
+    if command -v wget >/dev/null 2>&1; then
+        wget -q --show-progress -O "$tmp_file" "$latest_anihillation_gists"
+    elif command -v curl >/dev/null 2>&1; then
+        curl -fL -# -o "$tmp_file" "$latest_anihillation_gists"
+    else
+        printf 'Error: neither wget nor curl found!\n' >&2
+        toast 'Error: neither wget nor curl found!'
+        exit 1
+    fi
 
-chmod +x "$PREFIX/bin/annihilation"
-printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
-toast '✓ Installed annihilation'
-printf '\n'
-ensure_path
-printf '\n'
-ask_to_install_nene
-printf '\n'
-ask_to_install_drawercli-aurora_launcher
-printf '\n'
-printf '\nInfo: Clean up before installs\n'
-toast 'Info: Clean up before installs'
-printf '\n\n'
-ask_to_adding_sys_apps
+    if [ ! -s "$tmp_file" ]; then
+        rm -f "$tmp_file"
+        printf 'Error: failed to download annihilation!\n' >&2
+        toast 'Error: failed to download annihilation!'
+        exit 1
+    fi
+    mv -f "$tmp_file" "$PREFIX/bin/annihilation"
+
+    chmod +x "$PREFIX/bin/annihilation"
+    printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
+    toast '✓ Installed annihilation'
+}
+
+run_step "$symb" check_widget
+run_step "$symb" ensure_path
+run_step "$symb" backup_shortcuts
+run_step "$symb" install_dependencies
+run_step "$symb" install_annihilation
+run_step "$symb" ask_to_install_nene
+run_step "$symb" ask_to_install_launcher
+#printf '\nInfo: Clean up before installs\n'
+#toast 'Info: Clean up before installs'
+#printf '\n\n'
+run_step "$symb" ask_to_adding_sys_apps
 printf '\n'
 
 # Gunakan string biasa (bukan array) agar kompatibel dengan sh/dash
@@ -361,9 +485,19 @@ else
 fi
 printf '\n'
 
-# $pm_flags sengaja tanpa kutip agar kosong = tidak ada argumen
-pm list packages --user 0 $pm_flags 2>&1 </dev/null | while IFS= read -r line; do
-    pkg=${line#package:}
+pkgs=$(pm list packages --user 0 $pm_flags 2>&1 </dev/null | sed 's/^package://')
+if [ -n "$pkgs" ]; then
+    total=$(printf '%s\n' "$pkgs" | wc -l | tr -d ' ')
+else
+    total=0
+fi
+
+current=0
+
+# $pm_flags sengaja tanpa kutip agar kosong = tidak ada argumen; heredoc agar POSIX
+while IFS= read -r pkg; do
+    [ -z "$pkg" ] && continue
+    current=$((current + 1))
 
     activity=$(pm resolve-activity --user 0 \
         -a android.intent.action.MAIN \
@@ -374,12 +508,16 @@ pm list packages --user 0 $pm_flags 2>&1 </dev/null | while IFS= read -r line; d
 
     label=$(aapt dump badging "$apk_path" 2>/dev/null |
         grep "application-label:" |
-        sed "s/.*application-label:'//; s/'//")
+        sed "s/.*application-label:'//; s/'$//" | tr '/' '-')
 
     if [ -n "$activity" ] && [ -n "$label" ]; then
-        printf 'am start --user 0 -n "%s/%s"\n' "$pkg" "$activity" > "$HOME/.shortcuts/$label"
+        printf "am start --user 0 -n '%s/%s'\n" "$pkg" "$activity" > "$HOME/.shortcuts/$label"
     fi
-done
+
+    progress "$current" "$total" "Extracting $pkg..."
+done <<EOF
+$pkgs
+EOF
 
 rm -f "$HOME"/.shortcuts/Termux
 printf '%s\n%s\n' \
@@ -389,7 +527,5 @@ printf '%s\n%s\n' \
 
 printf '✓ All process completed, list apps saved at %s/.shortcuts\n' "$HOME"
 toast '✓ All process completed, list apps saved at ~/.shortcuts'
-
-termux-wake-unlock
 
 # </code></pre> -->     </section>    </main>    <div id="postscript"></div>    <footer id="footer"></footer>      <script async src="assets/js/main.js"></script> <script src="https://cdn.jsdelivr.net/npm/@xiee/utils/js/copy-button.min.js" data-selector="pre > code, blockquote" defer></script> <hr></body></html>

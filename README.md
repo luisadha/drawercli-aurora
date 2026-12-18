@@ -12,6 +12,13 @@
 </a>
 
 ## Launcher… but actually a drawer
+<details>
+  <summary><b>See Demo</b></summary>
+  <br>
+  <p align="center">
+    <img src="demo-aurora.gif" alt="Demo Aurora" width="500" />
+  </p>
+</details>
 
 ### ⚡ Descriptions
 
@@ -66,6 +73,34 @@ It just needs a bit of setup first to make this button work.
 > - `~/bin/termux-file-editor`  
 >
 > with the code shown below.
+
+---
+
+## ⚙️ Environment Variables
+
+Customize the installer without editing the script. Every variable is **optional**.
+
+| Variable | Default | Description |
+| :--- | :---: | :--- |
+| `BOOT_MODE` | `false` | Boot mode, for running the script at device startup. |
+| `ASSUME_YES` | `false` | Answer yes to prompts automatically. |
+| `INCLUDE_SYSTEM_APPS` | _empty_ | Include system apps in the app list. |
+| `INSTALL_NENE` | _empty_ | Controls whether nene is installed. |
+| `INSTALL_LAUNCHER` | _empty_ | Set to `true` to install the `drawercli-aurora-rs` launcher. You are asked if empty. |
+| `REPLY` | _empty_ | Holds the answer to a prompt. |
+| `LEGACY_NAME` | _empty_ | Set to `drawercli` by the legacy Drawercli prompt to keep that command name. |
+
+<!--
+| `FLOAT_MODE` | _empty_ | Reserved for float mode. |
+-->
+
+### 💡 Example
+
+```bash
+curl -sL https://luisadha.github.io/drawercli-aurora | INSTALL_LAUNCHER=true sh
+```
+
+> **Note:** Place variables before `sh`, not before `curl`.
 
 ---
 
