@@ -9,56 +9,56 @@
 # Development Object:       Drawercli Aurora (and all associated scripts/installers)
 # Change License:           GNU General Public License v3.0 (GPL-3.0)
 # Change Date:              2029-10-24
-# Additional Use Grant:     You are granted the right to use the Licensed Work for 
-#                          personal, educational, and non-commercial purposes only. 
-#                          The creation, compilation, or redistribution of automated 
-#                          installers or application packages (APKs) based on this 
-#                          work for monetization, commercial gain, or paid donation 
-#                          rewards is strictly prohibited without the Licensor's 
+# Additional Use Grant:     You are granted the right to use the Licensed Work for
+#                          personal, educational, and non-commercial purposes only.
+#                          The creation, compilation, or redistribution of automated
+#                          installers or application packages (APKs) based on this
+#                          work for monetization, commercial gain, or paid donation
+#                          rewards is strictly prohibited without the Licensor's
 #                          prior written permission.
 #
 #--------------------------------------------------------------------------------
 #
 #Terms of the License:
 #
-#1. Grant of License. Licensor hereby grants you a worldwide, royalty-free, 
-#   non-exclusive, non-transferable, and revocable license to use, copy, 
-#   modify, and distribute the Licensed Work, provided that you comply with 
-#   all the terms, conditions, and restrictions of this License, including 
+#1. Grant of License. Licensor hereby grants you a worldwide, royalty-free,
+#   non-exclusive, non-transferable, and revocable license to use, copy,
+#   modify, and distribute the Licensed Work, provided that you comply with
+#   all the terms, conditions, and restrictions of this License, including
 #   the License Parameters above.
 #
-#2. Restrictions. Any use, copying, modification, or distribution of the 
-#   Licensed Work not expressly permitted by the Additional Use Grant is a 
-#   material breach of this License and constitutes an infringement of the 
+#2. Restrictions. Any use, copying, modification, or distribution of the
+#   Licensed Work not expressly permitted by the Additional Use Grant is a
+#   material breach of this License and constitutes an infringement of the
 #   intellectual property rights of the Licensor.
 #
-#3. Change to Open Source License. On the Change Date, or upon the occurrence 
-#   of the Change Event (if any) specified in the License Parameters, this 
-#   License shall automatically convert, and the Licensor hereby grants you a 
-#   permanent, worldwide, royalty-free, non-exclusive, irrevocable license 
-#   under the terms of the Change License specified above, to use, copy, 
-#   modify, and distribute the Licensed Work for any purpose, including 
+#3. Change to Open Source License. On the Change Date, or upon the occurrence
+#   of the Change Event (if any) specified in the License Parameters, this
+#   License shall automatically convert, and the Licensor hereby grants you a
+#   permanent, worldwide, royalty-free, non-exclusive, irrevocable license
+#   under the terms of the Change License specified above, to use, copy,
+#   modify, and distribute the Licensed Work for any purpose, including
 #   commercial purposes.
 #
-#4. Intellectual Property Notices. You must retain and reproduce all copyright, 
-#   trademark, and other proprietary notices of the Licensor in all copies or 
+#4. Intellectual Property Notices. You must retain and reproduce all copyright,
+#   trademark, and other proprietary notices of the Licensor in all copies or
 #   modifications of the Licensed Work that you make.
 #
-#5. Termination. This License and the rights granted hereunder will terminate 
-#   automatically and immediately upon any breach by you of its terms. Upon 
-#   termination, you must cease all use, copying, modification, and 
+#5. Termination. This License and the rights granted hereunder will terminate
+#   automatically and immediately upon any breach by you of its terms. Upon
+#   termination, you must cease all use, copying, modification, and
 #   distribution of the Licensed Work.
 #
-#6. Disclaimer of Warranty. TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE 
-#   LICENSED WORK IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-#   IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, 
-#   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL 
-#   THE LICENSOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR 
-#   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, 
+#6. Disclaimer of Warranty. TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE
+#   LICENSED WORK IS PROVIDED "AS IS" WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+#   IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+#   FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL
+#   THE LICENSOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+#   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
 #   ARISING FROM, OUT OF OR IN CONNECTION WITH THE LICENSED WORK.
 #
-#7. Governing Law. This License shall be governed by and construed in 
-#   accordance with the laws of the jurisdiction where the Licensor resides, 
+#7. Governing Law. This License shall be governed by and construed in
+#   accordance with the laws of the jurisdiction where the Licensor resides,
 #   without regard to its conflict of law principles.
 #
 #--------------------------------------------------------------------------------
@@ -86,7 +86,7 @@ INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
 REPLY="${REPLY:-}"
- 
+
 # Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
 # Jika diisi (mis. "drawercli"): launcher otomatis dipasang (kecuali INSTALL_LAUNCHER=false)
 # dan disimpan dengan nama tersebut.
@@ -286,10 +286,11 @@ status "Nene & termux-url-opener integration .."
        cp -f "$target" "$HOME/bin/termux-url-opener"; then
 
         printf '✓ nene installation successful!'
-        printf '\n'
+        printf '\n\n'
     else
         rm -f "$target"
-        printf '× nene installation failed! Check your internet connection.\n'
+        printf '× nene installation failed! Check your internet connection.'
+        printf '\n\n'
     fi
 }
 
@@ -313,7 +314,7 @@ status "Preparing Drawercli Aurora RS addon .."
     found=""
     installed_name=""
     n=""
-    
+
 
     # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
     # Cek catatan state dulu, lalu file kandidat nama (untuk instalasi sebelum ada state).
@@ -329,7 +330,11 @@ status "Preparing Drawercli Aurora RS addon .."
     via="${via:-by legacy overwrite}"
     if [ -n "$found" ]; then
         state_set LAUNCHER_NAME "$found"
-        printf "Already installed ${via}, skipping - type '$found' to run it\n\n"
+        if [ "$found" = "drawercli" ]; then
+            printf "Already installed %s, skipping - type '%s' to run it\n\n" "$via" "$found"
+        else
+            printf "Already installed, skipping - type '%s' to run it\n\n" "$found"
+        fi
         return 0
     fi
 
@@ -386,8 +391,8 @@ status "Preparing Drawercli Aurora RS addon .."
 
         state_set LAUNCHER_NAME "$cmd_name"
         printf '✓ drawercli-aurora launcher installation successful!'
-        
-        status "Info: type '$cmd_name' to run it"
+        printf '\n'
+        status  "   › Type '$cmd_name' to run it"
         printf '\n'
     else
         status '× launcher installation failed! Check your internet connection.'
@@ -406,7 +411,7 @@ check_widget() {
         printf '✓ Requirement satisfied\n\n'
         toast '✓ Requirement satisfied'
     else
-        printf '× Addon Termux:Widget not installed on your phone!\n'
+        printf '× Addon Termux:Widget not installed on your phone!\n\n'
         toast '× Addon Termux:Widget not installed on your phone!'
         exit 2
     fi
@@ -480,7 +485,7 @@ else
 fi
 printf '\n'
 
-pkgs=$(pm list packages --user 0 $pm_flags 2>/dev/null | sed 's/^package://')
+pkgs=$(pm list packages --user 0 $pm_flags 2>&1 </dev/null | sed 's/^package://')
 if [ -n "$pkgs" ]; then
     total=$(printf '%s\n' "$pkgs" | wc -l | tr -d ' ')
 else
