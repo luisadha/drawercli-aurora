@@ -13,6 +13,9 @@
 
 ## Launcher… but actually a drawer
 
+ ![Demo Aurora](demo-aurora.gif)
+
+
 ### ⚡ Descriptions
 
 **Drawercli (Aurora version)** is a small installer script that allows all user applications to be extracted into readable files for Termux Widget uses.
