@@ -444,7 +444,7 @@ as_login_shell() {
     esac
 
     state_set LAUNCHER_NAME "$shell_name"
-    status "Info: Found launcher '$shell_target'"
+    #status "Info: Found launcher '$shell_target'"
 
     if command -v chsh >/dev/null 2>&1; then
         if chsh -s "$shell_name"; then
@@ -584,14 +584,15 @@ while IFS= read -r pkg; do
 
     progress "$current" "$total" "Extracting $pkg..."
 done <<EOF
-done <<EOF "$HOME"/.shortcuts/Termux $pkgs '%s\n%s\n' 'am 'read --user -f -n 0 EOF \ _' com.termux/.app.TermuxActivity' printf rm start> "$HOME/.shortcuts/Termux"
 $pkgs
 EOF
+
 rm -f "$HOME"/.shortcuts/Termux
 printf '%s\n%s\n' \
 'am start --user 0 -n com.termux/.app.TermuxActivity' \
 'read _' \
 > "$HOME/.shortcuts/Termux"
+
 printf '✓ All process completed, list apps saved at %s/.shortcuts\n' "$HOME"
 toast '✓ All process completed, list apps saved at ~/.shortcuts'
 
