@@ -72,6 +72,7 @@
 #                (hanya app user, nene tidak diinstal)
 #
 # Variabel lingkungan (true/false):
+#   FLOAT_MODE            lewati cek Termux:Widget & cek Termux:Float
 #   INCLUDE_SYSTEM_APPS   ikutkan aplikasi sistem
 #   INSTALL_NENE          instal nene (menimpa termux-url-opener)
 #   INSTALL_LAUNCHER      instal launcher drawercli-aurora-rs
@@ -88,20 +89,12 @@ INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
 REPLY="${REPLY:-}"
 
-# Nama perintah lama untuk launcher, diisi oleh prompt drawercli lama.
-# Jika diisi (mis. "drawercli"): launcher otomatis dipasang (kecuali INSTALL_LAUNCHER=false)
-# dan disimpan dengan nama tersebut.
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
 symb='✦ '
-# HARUS SEBELUM pemasangan launcher:
-# Jika LEGACY_LAUNCHER_NAME memiliki nilai, INSTALL_LAUNCHER otomatis true (jika belum diset).
-# Jika kosong, INSTALL_LAUNCHER tetap mengikuti env mandiri atau kosong agar ask() berjalan.
 if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
 fi
 
-# Catatan state launcher (KUNCI=nilai per baris), disimpan antar-eksekusi
-# untuk melacak nama binary launcher yang terpasang.
 STATE_FILE="$HOME/.shortcuts/.aurora/drawercli-aurora-state"
 
 state_get() {
@@ -110,7 +103,6 @@ state_get() {
 }
 
 state_set() {
-    # folder dibuat saat dibutuhkan; gagal menulis catatan tidak boleh menghentikan instalasi
     mkdir -p "${STATE_FILE%/*}" 2>/dev/null || return 0
     touch "$STATE_FILE" 2>/dev/null || return 0
     grep -v "^$1=" "$STATE_FILE" > "$STATE_FILE.tmp"
@@ -164,19 +156,19 @@ progress() {
     fi
 }
 
-total_steps=8
+total_steps=10
 step=0
 
 run_step() {
     step=$((step + 1))
-    step_label="$1"
+    _step_label="$1"
     shift
-    progress "$step" "$total_steps" "$step_label"
+    progress "$step" "$total_steps" "$_step_label"
     "$@"
 }
-# Pastikan ~/bin ada dan PATH-nya tertulis di ~/.bashrc (tanpa duplikat)
+
 ensure_path() {
- status 'Info: Preparing ..'
+    status 'Info: Preparing ..'
     mkdir -p "$HOME/bin"
     touch "$HOME/.bashrc"
     if grep -qxF 'export PATH="$HOME/bin:$PATH"' "$HOME/.bashrc"; then
@@ -188,7 +180,7 @@ ensure_path() {
     fi
     export PATH="$HOME/bin:$PATH"
 }
-# Tanya pengguna lewat /dev/tty; jika tidak ada tty, jawaban kosong (= default N)
+
 ask() {
     printf '%s\n' "$1"
     REPLY=""
@@ -196,15 +188,14 @@ ask() {
         read -r REPLY < /dev/tty
     fi
 }
-ask_to_adding_sys_apps() {
 
+ask_to_adding_sys_apps() {
     if [ "$BOOT_MODE" = true ]; then
         INCLUDE_SYSTEM_APPS=true
         toast "Boot mode: extracting all apps"
         return 0
     fi
 
-    # Sudah ditentukan lewat variabel lingkungan
     case "$INCLUDE_SYSTEM_APPS" in
         true)
             status '(auto) extracting system apps..'
@@ -216,7 +207,6 @@ ask_to_adding_sys_apps() {
             ;;
     esac
 
-    # Mode -y: default aman
     if [ "$ASSUME_YES" = true ]; then
         INCLUDE_SYSTEM_APPS=false
         status '(auto) skipping system apps (user apps only)'
@@ -230,8 +220,9 @@ ask_to_adding_sys_apps() {
         *)   INCLUDE_SYSTEM_APPS=false ;;
     esac
 }
+
 ask_to_install_nene() {
-status "Nene & termux-url-opener integration .."
+    status "Nene & termux-url-opener integration .."
     target="$HOME/bin/nene-dl.sh"
     source_url="https://raw.githubusercontent.com/luisadha/nene/refs/heads/main/bin/nene"
     nene_auto=false
@@ -256,7 +247,7 @@ status "Nene & termux-url-opener integration .."
                 INSTALL_NENE=false
                 nene_auto=true
             else
-             printf "   › Tip: Enable 'termux-url-opener' for one-tap refresh from Share menu.\n"
+                printf "   › Tip: Enable 'termux-url-opener' for one-tap refresh from Share menu.\n"
                 ask '   › Activate? [y/N]: '
                 case "$REPLY" in
                     y|Y) INSTALL_NENE=true ;;
@@ -282,20 +273,21 @@ status "Nene & termux-url-opener integration .."
        chmod +x "$target" &&
        cp -f "$target" "$HOME/bin/termux-url-opener"; then
 
-        printf '✓ nene installation successful!'
-        printf '\n\n'
+        printf '✓ nene installation successful!\n\n'
+        toast '✓ nene installation successful!'
     else
         rm -f "$target"
-        printf '× nene installation failed! Check your internet connection.'
-        printf '\n\n'
+        printf '× nene installation failed! Check your internet connection.\n\n'
+        toast '× nene installation failed!'
     fi
 }
-# true jika file adalah binary (ELF), bukan skrip drawercli lama
+
 is_launcher() {
     [ "$(head -c 4 "$1" 2>/dev/null | tail -c 3)" = ELF ]
 }
+
 ask_to_install_launcher() {
-status "Preparing Drawercli Aurora RS addon .."
+    status "Preparing Drawercli Aurora RS addon .."
     bin_name="drawercli-aurora-rs"
     cmd_name="$bin_name"
     [ -n "$LEGACY_LAUNCHER_NAME" ] && cmd_name="$LEGACY_LAUNCHER_NAME"
@@ -308,9 +300,6 @@ status "Preparing Drawercli Aurora RS addon .."
     installed_name=""
     n=""
 
-    # Hanya boleh ada SATU launcher: nama legacy ATAU drawercli-aurora-rs.
-    # Cek catatan state dulu, lalu file kandidat nama (untuk instalasi sebelum ada state).
-    # Jika salah satu sudah ada, berhenti, termasuk jika yang ditemukan adalah kembarannya.
     installed_name="$(state_get LAUNCHER_NAME)"
     for n in $installed_name $LEGACY_LAUNCHER_NAME drawercli drawercli-aurora-rs; do
         if is_launcher "$PREFIX/bin/$n"; then
@@ -335,7 +324,6 @@ status "Preparing Drawercli Aurora RS addon .."
         return 0
     fi
 
-    # rilis hanya tersedia untuk aarch64 (Termux di HP)
     case "$(uname -m)" in
         aarch64|arm64) ;;
         *)
@@ -382,8 +370,7 @@ status "Preparing Drawercli Aurora RS addon .."
        install -m755 "$tmp/$bin_name" "$target"; then
 
         state_set LAUNCHER_NAME "$cmd_name"
-        printf '✓ drawercli-aurora launcher installation successful!'
-        printf '\n'
+        printf '✓ drawercli-aurora launcher installation successful!\n'
         status  "   › Type '$cmd_name' to run it"
         printf '\n'
     else
@@ -392,6 +379,7 @@ status "Preparing Drawercli Aurora RS addon .."
 
     rm -rf "$tmp"
 }
+
 check_float() {
     status 'Info: Checking Termux float ..'
 
@@ -405,6 +393,7 @@ check_float() {
         exit 2
     fi
 }
+
 check_widget() {
     status 'Info: Checking Termux widget ..'
     if [ "$FLOAT_MODE" = true ]; then
@@ -421,7 +410,7 @@ check_widget() {
         exit 2
     fi
 }
-# Mengembalikan nama launcher ELF pertama yang ditemukan di $PREFIX/bin
+
 find_launcher() {
     installed_name="$(state_get LAUNCHER_NAME)"
     for n in $installed_name $LEGACY_LAUNCHER_NAME drawercli drawercli-aurora-rs; do
@@ -441,28 +430,35 @@ find_launcher() {
     done
     return 1
 }
+
 as_login_shell() {
-     found="$(find_launcher)" || {
+    found="$(find_launcher)" || {
         status "× Launcher binary (ELF) not found; install it first"
         return 1
     }
 
+    shell_name="${found##*/}"
     case "$found" in
         */*) shell_target="$found" ;;
         *)   shell_target="$PREFIX/bin/$found" ;;
     esac
 
-    state_set LAUNCHER_NAME "${found##*/}"
+    state_set LAUNCHER_NAME "$shell_name"
     status "Info: Found launcher '$shell_target'"
 
     if command -v chsh >/dev/null 2>&1; then
-        chsh -s "$shell_target"
-        status "✓ Set '$shell_target' as login shell"
+        if chsh -s "$shell_name"; then
+            status "✓ Set '$shell_name' as login shell"
+        else
+            status "× Failed to set '$shell_name' as login shell"
+            return 1
+        fi
     else
         status "× 'chsh' command not found, cannot change login shell"
         return 1
     fi
 }
+
 ask_as_login_shell() {
     status "Setting up login shell .."
     found="$(find_launcher)" || return 0
@@ -478,8 +474,9 @@ ask_as_login_shell() {
         y|Y) as_login_shell ;;
         *)   status 'Info: keeping current login shell' ;;
     esac
-    printf '\n\n'
+    printf '\n'
 }
+
 backup_shortcuts() {
     status 'Info: Processing backup ..'
     backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
@@ -488,19 +485,19 @@ backup_shortcuts() {
     printf '✓ Backup done %s\n\n' "$backup_dir"
     toast '✓ Backup done'
 }
+
 install_dependencies() {
     status 'Info: Installing dependencies .. (1/2)'
     mkdir -p "$PREFIX/bin"
     DEBIAN_FRONTEND=noninteractive pkg install -y aapt </dev/null
     printf '\n'
 }
+
 install_annihilation() {
     status 'Info: Installing dependencies .. (2/2)'
-    # unduh ke file sementara agar file lama tidak rusak jika gagal
     latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
     tmp_file="$PREFIX/bin/annihilation.tmp"
 
-    # wget tetap prioritas, tanpa ubah redirection
     if command -v wget >/dev/null 2>&1; then
         wget -q --show-progress -O "$tmp_file" "$latest_anihillation_gists"
     elif command -v curl >/dev/null 2>&1; then
@@ -523,11 +520,12 @@ install_annihilation() {
     printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
     toast '✓ Installed annihilation'
 }
+
 clean_up_shortcuts() {
-    printf '\nInfo: Clean up before installs\n'
-"$PREFIX/bin/annihilation"
+    status 'Info: Clean up before installs'
+    "$PREFIX/bin/annihilation"
     toast 'Info: Clean up before installs'
-printf '\n\n'
+    printf '\n'
 }
 
 if [ "$FLOAT_MODE" = true ]; then
@@ -535,7 +533,7 @@ if [ "$FLOAT_MODE" = true ]; then
 else
     run_step "$symb" check_widget
 fi
-    
+
 run_step "$symb" ensure_path
 run_step "$symb" backup_shortcuts
 run_step "$symb" install_dependencies
@@ -547,7 +545,6 @@ run_step "$symb" clean_up_shortcuts
 run_step "$symb" ask_to_adding_sys_apps
 printf '\n'
 
-# Gunakan string biasa (bukan array) agar kompatibel dengan sh/dash
 pm_flags=""
 if [ "$INCLUDE_SYSTEM_APPS" = false ]; then
     pm_flags="-3"
@@ -566,7 +563,6 @@ fi
 
 current=0
 
-# $pm_flags sengaja tanpa kutip agar kosong = tidak ada argumen; heredoc agar POSIX
 while IFS= read -r pkg; do
     [ -z "$pkg" ] && continue
     current=$((current + 1))
@@ -588,15 +584,14 @@ while IFS= read -r pkg; do
 
     progress "$current" "$total" "Extracting $pkg..."
 done <<EOF
+done <<EOF "$HOME"/.shortcuts/Termux $pkgs '%s\n%s\n' 'am 'read --user -f -n 0 EOF \ _' com.termux/.app.TermuxActivity' printf rm start> "$HOME/.shortcuts/Termux"
 $pkgs
 EOF
-
 rm -f "$HOME"/.shortcuts/Termux
 printf '%s\n%s\n' \
 'am start --user 0 -n com.termux/.app.TermuxActivity' \
 'read _' \
 > "$HOME/.shortcuts/Termux"
-
 printf '✓ All process completed, list apps saved at %s/.shortcuts\n' "$HOME"
 toast '✓ All process completed, list apps saved at ~/.shortcuts'
 
