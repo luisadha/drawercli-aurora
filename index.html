@@ -426,8 +426,16 @@ find_launcher() {
     installed_name="$(state_get LAUNCHER_NAME)"
     for n in $installed_name $LEGACY_LAUNCHER_NAME drawercli drawercli-aurora-rs; do
         [ -n "$n" ] || continue
-        if is_launcher "$PREFIX/bin/$n"; then
+        if [ -f "$PREFIX/bin/$n" ] && is_launcher "$PREFIX/bin/$n"; then
             printf '%s\n' "$n"
+            return 0
+        fi
+    done
+
+    for n in drawercli-aurora-rs drawercli; do
+        cmd_path="$(command -v "$n" 2>/dev/null || true)"
+        if [ -n "$cmd_path" ] && [ -f "$cmd_path" ] && is_launcher "$cmd_path"; then
+            printf '%s\n' "$cmd_path"
             return 0
         fi
     done
@@ -435,39 +443,36 @@ find_launcher() {
 }
 as_login_shell() {
     status "Preparing Drawercli Aurora RS addon .."
-    found=""
-
     found="$(find_launcher)" || {
-        status "× Launcher binary (ELF) not found in $PREFIX/bin; install it first"
+        status "× Launcher binary (ELF) not found; install it first"
         return 1
     }
 
-    state_set LAUNCHER_NAME "$found"
-    status "Info: Found launcher '$found'"
+    case "$found" in
+        */*) shell_target="$found" ;;
+        *)   shell_target="$PREFIX/bin/$found" ;;
+    esac
+
+    state_set LAUNCHER_NAME "${found##*/}"
+    status "Info: Found launcher '$shell_target'"
 
     if command -v chsh >/dev/null 2>&1; then
-        chsh -s "$found"
-        status "✓ Set '$found' as login shell"
+        chsh -s "$shell_target"
+        status "✓ Set '$shell_target' as login shell"
     else
         status "× 'chsh' command not found, cannot change login shell"
         return 1
     fi
 }
-
 ask_as_login_shell() {
-    [ "$FLOAT_MODE" = true ] || return 0
-
-    found="$(find_launcher)" || {
-        status "Info: Launcher ELF not found in $PREFIX/bin, skipping login shell prompt"
-        return 0
-    }
+    found="$(find_launcher)" || return 0
 
     if [ "$ASSUME_YES" = true ]; then
-        status "(auto) skipping login shell setup for '$found'"
+        status "(auto) skipping login shell setup for '${found##*/}'"
         return 0
     fi
 
-    printf "   › Tip: Set '%s' as your login shell so Drawercli Aurora opens on startup.\n" "$found"
+    printf "   › Tip: Set '%s' as your login shell so Drawercli Aurora opens on startup.\n" "${found##*/}"
     ask    "   › Set as login shell? [y/N]: "
     case "$REPLY" in
         y|Y) as_login_shell ;;
@@ -482,14 +487,12 @@ backup_shortcuts() {
     printf '✓ Backup done %s\n\n' "$backup_dir"
     toast '✓ Backup done'
 }
-
 install_dependencies() {
     status 'Info: Installing dependencies .. (1/2)'
     mkdir -p "$PREFIX/bin"
     DEBIAN_FRONTEND=noninteractive pkg install -y aapt </dev/null
     printf '\n'
 }
-
 install_annihilation() {
     status 'Info: Installing dependencies .. (2/2)'
     # unduh ke file sementara agar file lama tidak rusak jika gagal
