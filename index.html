@@ -464,7 +464,7 @@ as_login_shell() {
     fi
 }
 ask_as_login_shell() {
-    status "Setting up login shell ..\n"
+    status "Setting up login shell .."
     found="$(find_launcher)" || return 0
 
     if [ "$ASSUME_YES" = true ]; then
@@ -476,8 +476,9 @@ ask_as_login_shell() {
     ask    "   › Set as login shell? [y/N]: "
     case "$REPLY" in
         y|Y) as_login_shell ;;
-        *)   status 'Info: keeping current login shell\n\n' ;;
+        *)   status 'Info: keeping current login shell' ;;
     esac
+    printf '\n\n'
 }
 backup_shortcuts() {
     status 'Info: Processing backup ..'
