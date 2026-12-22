@@ -401,8 +401,6 @@ status "Preparing Drawercli Aurora RS addon .."
 
     rm -rf "$tmp"
 }
-
-latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
 check_float() {
     status 'Info: Checking Termux float ..'
 
@@ -496,6 +494,7 @@ install_dependencies() {
 install_annihilation() {
     status 'Info: Installing dependencies .. (2/2)'
     # unduh ke file sementara agar file lama tidak rusak jika gagal
+    latest_anihillation_gists="https://gist.githubusercontent.com/luisadha/702967e776e0efb8385ab31adda78715/raw/annihilation.sh"
     tmp_file="$PREFIX/bin/annihilation.tmp"
 
     # wget tetap prioritas, tanpa ubah redirection
@@ -521,6 +520,13 @@ install_annihilation() {
     printf '✓ Installed %s/annihilation\n\n' "$PREFIX/bin"
     toast '✓ Installed annihilation'
 }
+clean_up_shortcuts() {
+    printf '\nInfo: Clean up before installs\n'
+"$PREFIX/bin/annihilation"
+    toast 'Info: Clean up before installs'
+printf '\n\n'
+}
+
 if [ "$FLOAT_MODE" = true ]; then
     run_step "$symb" check_float
 else
@@ -534,10 +540,7 @@ run_step "$symb" install_annihilation
 run_step "$symb" ask_to_install_nene
 run_step "$symb" ask_to_install_launcher
 run_step "$symb" ask_as_login_shell
-    
-#printf '\nInfo: Clean up before installs\n'
-#toast 'Info: Clean up before installs'
-#printf '\n\n'
+run_step "$symb" clean_up_shortcuts
 run_step "$symb" ask_to_adding_sys_apps
 printf '\n'
 
