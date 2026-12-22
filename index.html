@@ -442,8 +442,7 @@ find_launcher() {
     return 1
 }
 as_login_shell() {
-    status "Preparing Drawercli Aurora RS addon .."
-    found="$(find_launcher)" || {
+     found="$(find_launcher)" || {
         status "× Launcher binary (ELF) not found; install it first"
         return 1
     }
@@ -465,6 +464,7 @@ as_login_shell() {
     fi
 }
 ask_as_login_shell() {
+    status "Setting up login shell ..\n"
     found="$(find_launcher)" || return 0
 
     if [ "$ASSUME_YES" = true ]; then
@@ -472,11 +472,11 @@ ask_as_login_shell() {
         return 0
     fi
 
-    printf "   › Tip: Set '%s' as your login shell so Drawercli Aurora opens on startup.\n" "${found##*/}"
+    printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "${found##*/}"
     ask    "   › Set as login shell? [y/N]: "
     case "$REPLY" in
         y|Y) as_login_shell ;;
-        *)   status 'Info: keeping current login shell' ;;
+        *)   status 'Info: keeping current login shell\n\n' ;;
     esac
 }
 backup_shortcuts() {
