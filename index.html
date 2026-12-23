@@ -488,7 +488,13 @@ as_login_shell() {
 
 ask_as_login_shell() {
     status "Setting up login shell .."
-    found="$(find_launcher)" || return 0
+
+    # Syarat utama: harus ada launcher ELF terpasang; kalau tidak ada, gugurkan
+    found="$(find_launcher)" || {
+        status "Info: Launcher ELF not found, aborting float/login shell setup."
+        printf '\n'
+        return 0
+    }
 
     shell_name="${found##*/}"
     case "$found" in
@@ -496,25 +502,37 @@ ask_as_login_shell() {
         *)   shell_target="$PREFIX/bin/$found" ;;
     esac
 
-    # Cek apakah ~/.termux/shell sudah menunjuk ke / identik dengan launcher
+    # Sudah terpasang di ~/.termux/shell -> skip
     if [ -e "$HOME/.termux/shell" ] && cmp -s "$HOME/.termux/shell" "$shell_target"; then
         status "Already set as login shell ('$shell_name'), skipping."
         printf '\n'
         return 0
     fi
 
-    if [ "$ASSUME_YES" = true ]; then
-        status "(auto) skipping login shell setup for '$shell_name'"
+    # Jika FLOAT_MODE=true: tidak perlu ask(), langsung terapkan (atau skip jika ASSUME_YES)
+    if [ "$FLOAT_MODE" = true ]; then
+        if [ "$ASSUME_YES" = true ]; then
+            status "(auto) skipping login shell setup for '$shell_name'"
+            printf '\n'
+            return 0
+        fi
+        status "(auto) float mode: setting '$shell_name' as login shell"
+        as_login_shell "$found"
+        printf '\n'
         return 0
     fi
-    if [ "$FLOAT_MODE" = true ]; then
-        status "Info: Float mode active; login shell is optional (ELF found)."
+
+    # FLOAT_MODE bukan true (default): hormati ASSUME_YES, selain itu tanyakan ask()
+    if [ "$ASSUME_YES" = true ]; then
+        status "(auto) skipping login shell setup for '$shell_name'"
+        printf '\n'
+        return 0
     fi
 
     printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "$shell_name"
     ask    "   › Set as login shell? [y/N]: "
     case "$REPLY" in
-        y|Y) as_login_shell ;;
+        y|Y) as_login_shell "$found" ;;
         *)   status 'Info: keeping current login shell' ;;
     esac
     printf '\n'
