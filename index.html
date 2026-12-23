@@ -503,9 +503,12 @@ ask_as_login_shell() {
         return 0
     fi
 
-    if [ "$ASSUME_YES" = true ] || [ "$FLOAT_MODE" = true ]; then
+    if [ "$ASSUME_YES" = true ]; then
         status "(auto) skipping login shell setup for '$shell_name'"
         return 0
+    fi
+    if [ "$FLOAT_MODE" = true ]; then
+        status "Info: Float mode active; login shell is optional (ELF found)."
     fi
 
     printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "$shell_name"
