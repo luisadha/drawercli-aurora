@@ -91,7 +91,7 @@ REPLY="${REPLY:-}"
 SHORTCUTS_DIR="${HOME}/.shortcuts"
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
 symb='✦ '
-trap 'clear_process_state "waiting_input"; termux-wake-unlock' EXIT INT TERM
+trap 'clear_process_state "waiting_user_input"; termux-wake-unlock' EXIT INT TERM
 if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
 fi
@@ -110,12 +110,13 @@ write_process_state() {
 mkdir -p "$SHORTCUTS_DIR" 2>/dev/null || return 0;
 clean_stale_state "$1"
 cat <<EOF > "$SHORTCUTS_DIR/$1"
-STATE=$1
-PID=$$
-TTY=$(tty 2>/dev/null || printf 'unknown')
-STEP=${step:-0}/${total_steps:-0}
-STARTED_AT=$(date '+%Y-%m-%d %H:%M:%S %Z')
-SCRIPT=$0
+echo 'STATE=$1'
+echo 'PID=$$'
+echo 'TTY=$(tty 2>/dev/null || printf 'unknown')'
+echo 'STEP=${step:-0}/${total_steps:-0}'
+echo 'STARTED_AT=$(date '+%Y-%m-%d %H:%M:%S %Z')'
+echo 'SCRIPT=$0'
+    read _
 EOF
 }
 clear_process_state() {
@@ -209,9 +210,9 @@ ask() {
     printf '%s\n' "$1"
     REPLY=""
     if [ -r /dev/tty ]; then
-       write_process_state "waiting_input"
+       write_process_state "waiting_user_input"
         read -r REPLY < /dev/tty
-       clear_process_state "waiting_input"
+       clear_process_state "waiting_user_input"
     fi
 }
 
