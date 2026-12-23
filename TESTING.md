@@ -26,7 +26,7 @@ Pick the one that matches the setup you are testing.
 
 | Scenario | Command |
 |---|---|
-| Termux:Widget only, quick, auto-yes, user apps only | `curl -sL https://luisadha.github.io/drawercli-aurora \| bash -s -- -y` |
+| Termux:Widget only, quick, auto-yes, user apps only | `curl -sL https://luisadha.github.io/drawercli-aurora \'|' bash -s -- -y` |
 | Termux:Float only | `curl -sL https://luisadha.github.io/drawercli-aurora \| LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash` |
 | Default behaviour | `curl -sL https://luisadha.github.io/drawercli-aurora \| bash` |
 | Termux:Boot + Widget | `curl -sL https://luisadha.github.io/drawercli-aurora \| BOOT_MODE=true bash` |
@@ -80,10 +80,11 @@ Undo: pick **LEPAS**, or run `rm -f ~/.termux/shell`.
 
 ## Per-scenario results
 
-| Scenario | Date | Result | Notes |
-|---|---|---|---|
-| Widget only (`-y`) | | | |
-| Float only | | | |
-| Default | | | |
-| Boot + Widget | | | |
-| Boot + Float | | | |
+| Scenario | Date | Result | Notes | Category |
+|---|---|---|---|---|
+| Apps only faster / (`curl -sL https://luisadha.github.io/drawercli-aurora | bash -s -- -y`) |Wed Dec 23 23:38:39 WITA 2026| pass | |
+| Apps only faster + Float combination (`curl -sL https://luisadha.github.io/drawercli-aurora | LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash -s -- -y`) |
+| Float only (`curl -sL https://luisadha.github.io/drawercli-aurora | LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash`) |Wed Dec 23 23:44:30 WITA 2026| pass | |
+| Default (`curl -sL https://luisadha.github.io/drawercli-aurora |  bash`) |Wed Dec 23 23:45:51 WITA 2026| pass | |
+| Boot + Widget / sys include / non (`-y`)|Wed Dec 23 23:49:20 WITA 2026| pass | |
+| Boot + Float |Wed Dec 23 23:57:14 WITA 2026| pass | |
