@@ -88,15 +88,28 @@ INCLUDE_SYSTEM_APPS="${INCLUDE_SYSTEM_APPS:-}"
 INSTALL_NENE="${INSTALL_NENE:-}"
 INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-}"     # kosong = tanya pengguna
 REPLY="${REPLY:-}"
-
+SHORTCUTS_DIR="${HOME}/.shortcuts"
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
 symb='✦ '
+trap 'clear_process_state "waiting_input"; termux-wake-unlock' EXIT INT TERM
 if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
 fi
-
-STATE_FILE="$HOME/.shortcuts/.aurora/drawercli-aurora-state"
-
+write_process_state() {
+mkdir -p "$SHORTCUTS_DIR" 2>/dev/null || return 0;
+clean_stale_state "$1"
+cat <<EOF > "$SHORTCUTS_DIR/$1"
+STATE=$1
+PID=$$
+TTY=$(tty 2>/dev/null || printf 'unknown')
+STEP=${step:-0}/${total_steps:-0}
+STARTED_AT=$(date '+%Y-%m-%d %H:%M:%S %Z')
+SCRIPT=$0
+EOF
+}
+clear_process_state() {
+    rm -f "$SHORTCUTS_DIR/$1" 2>/dev/null || true
+}
 state_get() {
     [ -f "$STATE_FILE" ] || return 0
     sed -n "s/^$1=//p" "$STATE_FILE" | tail -n 1
@@ -185,7 +198,9 @@ ask() {
     printf '%s\n' "$1"
     REPLY=""
     if [ -r /dev/tty ]; then
+       write_process_state "waiting_input"
         read -r REPLY < /dev/tty
+       clear_process_state "waiting_input"
     fi
 }
 
