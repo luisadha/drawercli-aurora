@@ -503,7 +503,7 @@ ask_as_login_shell() {
         return 0
     fi
 
-    if [ "$ASSUME_YES" = true ]; then
+    if [ "$ASSUME_YES" = true ] || [ "$FLOAT_MODE" = true ]; then
         status "(auto) skipping login shell setup for '$shell_name'"
         return 0
     fi
