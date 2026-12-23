@@ -463,12 +463,25 @@ ask_as_login_shell() {
     status "Setting up login shell .."
     found="$(find_launcher)" || return 0
 
-    if [ "$ASSUME_YES" = true ]; then
-        status "(auto) skipping login shell setup for '${found##*/}'"
+    shell_name="${found##*/}"
+    case "$found" in
+        */*) shell_target="$found" ;;
+        *)   shell_target="$PREFIX/bin/$found" ;;
+    esac
+
+    # Cek apakah ~/.termux/shell sudah menunjuk ke / identik dengan launcher
+    if [ -e "$HOME/.termux/shell" ] && cmp -s "$HOME/.termux/shell" "$shell_target"; then
+        status "Already set as login shell ('$shell_name'), skipping."
+        printf '\n'
         return 0
     fi
 
-    printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "${found##*/}"
+    if [ "$ASSUME_YES" = true ]; then
+        status "(auto) skipping login shell setup for '$shell_name'"
+        return 0
+    fi
+
+    printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "$shell_name"
     ask    "   › Set as login shell? [y/N]: "
     case "$REPLY" in
         y|Y) as_login_shell ;;
