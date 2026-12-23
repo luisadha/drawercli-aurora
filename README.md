@@ -83,6 +83,7 @@ Customize the installer without editing the script. Every variable is **optional
 | Variable | Default | Description |
 | :--- | :---: | :--- |
 | `BOOT_MODE` | `false` | Boot mode, for running the script at device startup. |
+| `FLOAT_MODE` | `false` | Float mode: changes the login shell to Drawercli so it opens first whenever Termux:Float is launched. |
 | `ASSUME_YES` | `false` | Answer yes to prompts automatically. |
 | `INCLUDE_SYSTEM_APPS` | _empty_ | Include system apps in the app list. |
 | `INSTALL_NENE` | _empty_ | Controls whether nene is installed. |
