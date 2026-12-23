@@ -95,6 +95,17 @@ trap 'clear_process_state "waiting_input"; termux-wake-unlock' EXIT INT TERM
 if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
 fi
+clean_stale_state() {
+    [ -f "$SHORTCUTS_DIR/$1" ] || return 0
+
+    # Ambil nilai PID dari baris 'PID=...' di dalam file
+    old_pid=$(sed -n 's/^PID=//p' "$SHORTCUTS_DIR/$1" 2>/dev/null)
+
+    # Jika PID kosong atau proses dengan PID tersebut sudah mati, hapus filenya
+    if [ -z "$old_pid" ] || ! kill -0 "$old_pid" 2>/dev/null; then
+        rm -f "$SHORTCUTS_DIR/$1" 2>/dev/null || true
+    fi
+}
 write_process_state() {
 mkdir -p "$SHORTCUTS_DIR" 2>/dev/null || return 0;
 clean_stale_state "$1"
