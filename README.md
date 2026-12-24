@@ -83,12 +83,13 @@ Customize the installer without editing the script. Every variable is **optional
 | Variable | Default | Description |
 | :--- | :---: | :--- |
 | `BOOT_MODE` | `false` | Boot mode, for running the script at device startup. |
+| `FLOAT_MODE` | `false` | Float mode: changes the login shell to Drawercli so it opens first whenever Termux:Float is launched. |
 | `ASSUME_YES` | `false` | Answer yes to prompts automatically. |
 | `INCLUDE_SYSTEM_APPS` | _empty_ | Include system apps in the app list. |
 | `INSTALL_NENE` | _empty_ | Controls whether nene is installed. |
 | `INSTALL_LAUNCHER` | _empty_ | Set to `true` to install the `drawercli-aurora-rs` launcher. You are asked if empty. |
 | `REPLY` | _empty_ | Holds the answer to a prompt. |
-| `LEGACY_NAME` | _empty_ | Set to `drawercli` by the legacy Drawercli prompt to keep that command name. |
+| `LEGACY_LAUNCHER_NAME` | _empty_ | Set to `drawercli` by the legacy Drawercli prompt to keep that command name. |
 
 <!--
 | `FLOAT_MODE` | _empty_ | Reserved for float mode. |
