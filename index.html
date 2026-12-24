@@ -285,7 +285,7 @@ ask_to_install_nene() {
     esac
 
     if [ "$INSTALL_NENE" != true ]; then
-        [ "$nene_auto" = true ] && status '(auto) skipping nene installation'
+        [ "$nene_auto" = true ] && status '(auto-yes) skipping nene installation since required variable is not set'
         return 0
     fi
 
