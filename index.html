@@ -226,10 +226,12 @@ ask_to_adding_sys_apps() {
     case "$INCLUDE_SYSTEM_APPS" in
         true)
             status '(auto) extracting system apps..'
+            printf '\n'
             return 0
             ;;
         false)
             status '(auto) skipping system apps (user apps only)'
+            printf '\n'
             return 0
             ;;
     esac
@@ -237,6 +239,7 @@ ask_to_adding_sys_apps() {
     if [ "$ASSUME_YES" = true ]; then
         INCLUDE_SYSTEM_APPS=false
         status '(auto-yes) skipping including system apps since -y is set (user apps only)'
+        printf '\n'
         return 0
     fi
 
@@ -286,6 +289,7 @@ ask_to_install_nene() {
 
     if [ "$INSTALL_NENE" != true ]; then
         [ "$nene_auto" = true ] && status '(auto-yes) skipping nene installation since required variable is not set'
+        printf '\n'
         return 0
     fi
 
@@ -380,6 +384,7 @@ ask_to_install_launcher() {
 
     if [ "$INSTALL_LAUNCHER" != true ]; then
         [ "$launcher_auto" = true ] && status '(auto-yes) skipping launcher installation since required variable is not set'
+        printf '\n'
         return 0
     fi
 
