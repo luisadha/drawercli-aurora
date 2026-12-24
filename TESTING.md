@@ -82,9 +82,9 @@ Undo: pick **LEPAS**, or run `rm -f ~/.termux/shell`.
 
 | Scenario | Date | Result | Notes | Category |
 |---|---|---|---|---|
-| Apps only faster / (`curl -sL https://luisadha.github.io/drawercli-aurora | bash -s -- -y`) |Wed Dec 23 23:38:39 WITA 2026| pass | |
-| Apps only faster + Float combination (`curl -sL https://luisadha.github.io/drawercli-aurora | LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash -s -- -y`) | fail | | |
-| Float only (`curl -sL https://luisadha.github.io/drawercli-aurora | LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash`) |Wed Dec 23 23:44:30 WITA 2026| pass | |
-| Default (`curl -sL https://luisadha.github.io/drawercli-aurora |  bash`) |Wed Dec 23 23:45:51 WITA 2026| pass | |
-| Boot + Widget / sys include / non (`-y`)|Wed Dec 23 23:49:20 WITA 2026| pass | |
-| Boot + Float |Wed Dec 23 23:57:14 WITA 2026| pass | |
+| Apps only faster (`curl -sL https://luisadha.github.io/drawercli-aurora \| bash -s -- -y`) | Wed Dec 23 23:38:39 WITA 2026 | PASS | | |
+| Apps only faster + Float combination (`curl -sL https://luisadha.github.io/drawercli-aurora \| LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash -s -- -y`) | | FAIL | | |
+| Float only (`curl -sL https://luisadha.github.io/drawercli-aurora \| LEGACY_LAUNCHER_NAME=drawercli FLOAT_MODE=true bash`) | Wed Dec 23 23:44:30 WITA 2026 | PASS | | |
+| Default (`curl -sL https://luisadha.github.io/drawercli-aurora \| bash`) | Wed Dec 23 23:45:51 WITA 2026 | PASS | | |
+| Boot + Widget / sys include / non-`-y` | Wed Dec 23 23:49:20 WITA 2026 | PASS | | |
+| Boot + Float | Wed Dec 23 23:57:14 WITA 2026 | PASS | | |
