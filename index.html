@@ -92,7 +92,7 @@ SHORTCUTS_DIR="${HOME}/.shortcuts"
 LEGACY_LAUNCHER_NAME="${LEGACY_LAUNCHER_NAME:-}"
 symb='✦ '
 trap 'clear_process_state "waiting_user_input"; termux-wake-unlock' EXIT INT TERM
-if [ -n "$LEGACY_LAUNCHER_NAME" ]; then
+if [ -n "$LEGACY_LAUNCHER_NAME" ] && [ "$FLOAT_MODE" = "true" ]; then
     INSTALL_LAUNCHER="${INSTALL_LAUNCHER:-true}"
 fi
 clean_stale_state() {
