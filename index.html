@@ -379,7 +379,7 @@ ask_to_install_launcher() {
     esac
 
     if [ "$INSTALL_LAUNCHER" != true ]; then
-        [ "$launcher_auto" = true ] && status '(auto) skipping launcher installation'
+        [ "$launcher_auto" = true ] && status '(auto-yes) skipping launcher installation since required variable is not set'
         return 0
     fi
 
@@ -491,7 +491,7 @@ ask_as_login_shell() {
 
     # Syarat utama: harus ada launcher ELF terpasang; kalau tidak ada, gugurkan
     found="$(find_launcher)" || {
-        status "Info: Launcher ELF not found, aborting float/login shell setup."
+        status "Info: Launcher not installed, aborting shell setup."
         printf '\n'
         return 0
     }
