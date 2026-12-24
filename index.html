@@ -485,9 +485,9 @@ as_login_shell() {
         return 1
     fi
 }
-
 ask_as_login_shell() {
     status "Setting up login shell .."
+    float_auto=false
 
     # Syarat utama: harus ada launcher ELF terpasang; kalau tidak ada, gugurkan
     found="$(find_launcher)" || {
@@ -509,35 +509,41 @@ ask_as_login_shell() {
         return 0
     fi
 
-    # Jika FLOAT_MODE=true: tidak perlu ask(), langsung terapkan (atau skip jika ASSUME_YES)
-    if [ "$FLOAT_MODE" = true ]; then
-        if [ "$ASSUME_YES" = true ]; then
-            status "(auto) skipping login shell setup for '$shell_name'"
-            printf '\n'
-            return 0
-        fi
-        status "(auto) float mode: setting '$shell_name' as login shell"
-        as_login_shell "$found"
-        printf '\n'
-        return 0
-    fi
-
-    # FLOAT_MODE bukan true (default): hormati ASSUME_YES, selain itu tanyakan ask()
-    if [ "$ASSUME_YES" = true ]; then
-        status "(auto) skipping login shell setup for '$shell_name'"
-        printf '\n'
-        return 0
-    fi
-
-    printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "$shell_name"
-    ask    "   › Set as login shell? [y/N]: "
-    case "$REPLY" in
-        y|Y) as_login_shell "$found" ;;
-        *)   status 'Info: keeping current login shell' ;;
+    case "$FLOAT_MODE" in
+        true|false)
+            float_auto=true
+            ;;
+        *)
+            if [ "$ASSUME_YES" = true ]; then
+                FLOAT_MODE=false
+                float_auto=true
+            else
+                printf "   › Tip: Set '%s' as your login shell so Drawercli opens on startup.\n" "$shell_name"
+                ask    "   › Set as login shell? [y/N]: "
+                case "$REPLY" in
+                    y|Y) FLOAT_MODE=true ;;
+                    *)   FLOAT_MODE=false ;;
+                esac
+            fi
+            ;;
     esac
+
+    if [ "$FLOAT_MODE" != true ]; then
+        if [ "$float_auto" = true ]; then
+            status "(auto) skipping login shell setup for '$shell_name'"
+        else
+            status 'Info: keeping current login shell'
+        fi
+        printf '\n'
+        return 0
+    fi
+
+    if [ "$float_auto" = true ]; then
+        status "(auto) float mode: setting '$shell_name' as login shell"
+    fi
+    as_login_shell "$found"
     printf '\n'
 }
-
 backup_shortcuts() {
     status 'Info: Processing backup ..'
     backup_dir="$HOME/.shortcuts/.backup-old-shortcut"
