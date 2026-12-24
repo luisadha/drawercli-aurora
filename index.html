@@ -236,7 +236,7 @@ ask_to_adding_sys_apps() {
 
     if [ "$ASSUME_YES" = true ]; then
         INCLUDE_SYSTEM_APPS=false
-        status '(auto) skipping system apps (user apps only)'
+        status '(auto-yes) skipping including system apps since -y is set (user apps only)'
         return 0
     fi
 
