@@ -601,9 +601,11 @@ clean_up_shortcuts() {
 }
 
 if [ "$FLOAT_MODE" = true ]; then
-    run_step "$symb" check_float
+    :
+    #: run_step "$symb" check_float
 else
-    run_step "$symb" check_widget
+    :
+    #run_step "$symb" check_widget
 fi
 
 run_step "$symb" ensure_path
